@@ -51,11 +51,24 @@ kubectl config view --minify --flatten > kubeconfig.yaml
 base64 kubeconfig.yaml
 ```
 
+## GITLAB FLUX CD kubernetes deploy to public cluster
+- a Gradle Kotlin build (Kotlin + Spring Boot)
+- a Dockerfile
+- a Kustomize structure (base + overlay)
+- and a GitLab CI pipeline that builds & pushes the container image and updates a GitOps repository (the repo Flux watches)
+- This pattern is the common GitLab → build image → push to registry → commit updated kustomize overlay → Flux picks up change flow.
+- CI will kustomize edit set image (or edit kustomization.yaml) in the overlay to set newName and newTag. Flux will apply overlay/production path to the cluster.
+- On the cluster, Flux must be configured to watch the GITOPS_REPO and path kustomize/overlays/production.
+
+I'll keep placeholders and a few small notes where you must set secrets/variables.
+
+
 ## GITLAB CI kubernetes deploy to private cluster
 - The flux bootstrap gitlab command deploys the Flux controllers on a Kubernetes cluster and configures the controllers to sync the cluster state from a GitLab project.
 - Export your GITLAB PAT
 - Read [Run the bootstrap for a project on your personal GitLab account](https://fluxcd.io/flux/installation/bootstrap/gitlab/)
 - Read [Get started connecting a Kubernetes cluster to GitLab](https://docs.gitlab.com/user/clusters/agent/getting_started/)
+- Read [Building a Full GitOps Pipeline with GitLab CI and FluxCD](https://medium.com/@fenari.kostem/from-code-to-kubernetes-building-a-full-gitops-pipeline-with-gitlab-ci-and-fluxcd-aa6188ca517f)
 ```
 export GITLAB_TOKEN=<gl-token>
 flux bootstrap gitlab --deploy-token-auth --owner=robertrong --repository=kotlinspring --branch=master --path=clusters/my-cluster  --personal

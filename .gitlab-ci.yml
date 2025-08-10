@@ -13,37 +13,90 @@
 #
 # For more information, see: https://docs.gitlab.com/ee/ci/yaml/index.html#stages
 
+default:
+  image: gradle:8.7-jdk21
+
 stages:          # List of stages for jobs, and their order of execution
   - build
   - test
+  - docker
   - deploy
 
 include:
   - template: Security/Dependency-Scanning.gitlab-ci.yml
 
+variables:
+  GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
+  IMAGE_NAME: $CI_REGISTRY_IMAGE/k8sdemo
+  DOCKER_DRIVER: overlay2
+#  KUBECONFIG: "$CI_PROJECT_DIR/kubeconfig.yaml"
+
+#cache:
+#  key: ${CI_COMMIT_REF_SLUG}
+#  paths:
+#    - .gradle/wrapper
+#    - .gradle/caches
+
+#before_script:
+#  - chmod +x ./gradlew  # if using the Gradle wrapper
+#  - ./gradlew --version
+
 build-job:       # This job runs in the build stage, which runs first.
+  #  image: gradle:8.7-jdk21
   stage: build
   script:
-    - echo "Compiling the code..."
-    - echo "Compile complete."
+    - echo "Compiling, build and package..."
+    - gradle bootJar
+    - gradle generateHelmChart
+    - echo "Build."
+  artifacts:
+    name: "application.jar"
+    paths:
+      - build/libs/
 
 unit-test-job:   # This job runs in the test stage.
-  stage: test    # It only starts when the job in the build stage completes successfully.
+  #  stage: test    # It only starts when the job in the build stage completes successfully.
+  image: gradle:8.7-jdk21
   script:
     - echo "Running unit tests... This will take about 60 seconds."
-    - sleep 60
+    - gradle test
     - echo "Code coverage is 90%"
 
-lint-test-job:   # This job also runs in the test stage.
-  stage: test    # It can run at the same time as unit-test-job (in parallel).
+docker-build:
+  stage: docker
+  image: docker:latest
+  services:
+    - docker:dind
   script:
-    - echo "Linting code... This will take about 10 seconds."
-    - sleep 10
-    - echo "No lint issues found."
+    - docker build -t $IMAGE_NAME:$CI_COMMIT_SHORT_SHA .
+#    - docker login registry.gitlab.com
+#    - docker push $IMAGE_NAME:$CI_COMMIT_SHORT_SHA
+#  only:
+#    - master
 
-deploy-job:      # This job runs in the deploy stage.
-  environment: production 
+#before_script:
+#  - echo "$KUBECONFIG_B64" | base64 -d > $KUBECONFIG
+
+deploy-kubectl:      # This job runs in the deploy stage.
+  #  environment: production
   stage: deploy  # It only runs when *both* jobs in the test stage complete successfully.
+  image: dtzar/helm-kubectl:latest
+  before_script:
+    - kubectl version --client
   script:
-    - echo "Deploying application..."
-    - echo "Application successfully deployed."
+    - echo "Now you can use kubectl commands you want"
+#    - kubectl config get-contexts
+#    - kubectl config use-context $(kubectl config current-context)
+#    - kubectl apply -f manifests/Deployment-and-LoadBalancer-Service.yml
+#  only:
+#    - master
+
+# Alternative HELM deployment
+deploy-helm:
+  image: dtzar/helm-kubectl:latest
+  stage: deploy
+  script:
+    - helm version
+    - echo "Now you can use helm commands you want"
+#    - echo "$KUBECONFIG_B64" | base64 -d > $KUBECONFIG
+#    - helm upgrade --install myapp ./chart --namespace=my-namespace --create-namespace

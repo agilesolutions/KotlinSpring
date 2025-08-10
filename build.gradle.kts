@@ -1,3 +1,6 @@
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+import org.springframework.boot.gradle.tasks.bundling.BootJar
+
 plugins {
 	kotlin("jvm") version "1.9.25"
 	kotlin("plugin.spring") version "1.9.25"
@@ -78,4 +81,14 @@ sourceSets {
 			setSrcDirs(listOf("src/test/int", "src/test/unit"))
 		}
 	}
+}
+
+/**
+ * Explicit bootJar task customization
+ */
+tasks.withType<BootJar> {
+	archiveFileName.set("application.jar") // final jar name
+	archiveVersion.set("")              // omit version in filename
+	launchScript()                       // makes jar runnable with ./application.jar
+	mainClass.set("com.example.demo.DemoApplication") // main class for the application
 }
