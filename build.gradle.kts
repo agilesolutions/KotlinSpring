@@ -11,7 +11,7 @@ plugins {
 }
 
 group = "com.agilesolutions"
-version = "0.0.1"
+version = "0.0.2"
 
 java {
 	toolchain {
@@ -86,7 +86,7 @@ sourceSets {
 
 // Read environment from property (-Penv=dev/prod)
 val env: String = project.findProperty("env")?.toString() ?: "dev"
-val overlayDir = "deploy/overlays/$env"
+val overlayDir = "kustomize/overlays/$env"
 
 // Function to read latest git tag or fallback
 fun gitVersion(): String {
@@ -102,7 +102,7 @@ fun gitVersion(): String {
 	}
 }
 
-version = gitVersion()
+//version = gitVersion()
 
 val dockerImageName = "agilesolutions/allinone:${version}"
 
@@ -134,12 +134,12 @@ tasks.register<Exec>("kustomizeDeploy") {
 	description = "Deploys current version to Kubernetes using kustomize overlay for $env"
 
 	doFirst {
-		println("📦 Deploying to environment: $env")
+		println("Deploying overlay $overlayDir to environment: $env")
 		exec {
 			commandLine(
 				"kustomize",
 				"edit", "set", "image",
-				"myregistry.com/myproject=$dockerImageName"
+				"agilesolutions/allinone=$dockerImageName"
 			)
 			workingDir = file(overlayDir)
 		}

@@ -84,19 +84,19 @@ flux bootstrap gitlab --deploy-token-auth --owner=robertrong --repository=kotlin
 
 To deploy on dev:
 ```
-./gradlew kustomizeDeploy --args=deploy/overlays/dev
+./gradlew kustomizeDeploy --args=kustomize/overlays/dev
 or
 ./gradlew kustomizeDeploy -Penv=dev
 
-kubectl apply -k deploy/overlays/dev
+kubectl apply -k kustomize/overlays/dev
 ```
 To deploy on prod:
 ```
-./gradlew kustomizeDeploy --args=deploy/overlays/prod
+./gradlew kustomizeDeploy --args=kustomize/overlays/prod
 or
 ./gradlew kustomizeDeploy -Penv=prod
 
-kubectl apply -k deploy/overlays/prod
+kubectl apply -k kustomize/overlays/prod
 ```
 
 

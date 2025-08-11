@@ -1,0 +1,33 @@
+spring:
+    application:
+        name: course-service
+    datasource:
+      url: jdbc:h2:mem:testdb
+      driver-class-name: org.h2.Driver
+      username: sa
+      password: password
+    jpa:
+      database: H2
+      database-platform: org.hibernate.dialect.H2Dialect
+      show-sql: true
+      generate-ddl: true
+    h2:
+      console:
+        enabled: true
+
+springdoc:
+    api-docs:
+      path: /v3/api-docs
+    swagger-ui:
+      path: /swagger-ui.html
+      operations-sorter: method
+      tags-sorter: alpha
+
+message: Hello from default profile
+
+#---
+#spring.config:
+#    activate:
+#        on-profile: prod
+#
+#message: Hello from prod profile
