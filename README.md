@@ -73,3 +73,31 @@ I'll keep placeholders and a few small notes where you must set secrets/variable
 export GITLAB_TOKEN=<gl-token>
 flux bootstrap gitlab --deploy-token-auth --owner=robertrong --repository=kotlinspring --branch=master --path=clusters/my-cluster  --personal
 ```
+
+## Gradle Kustomize deploy
+- kustomize edit set image myregistry.com/myproject=myregistry.com/myproject:<git-tag> -> inside deploy/, which updates the images: section in kustomization.yaml.
+- This means deployment.yaml doesn’t need to be changed manually — it can still have :latest as a placeholder.
+- Then kubectl apply -k deploy applies the version-updated manifest.
+### Overlay structure
+- Gives you a Kustomize overlay structure so you can have dev, staging, and prod deployments with shared base configs.
+- That would make your Gradle task target different environments with -Penv=dev or -Penv=prod.
+
+To deploy on dev:
+```
+./gradlew kustomizeDeploy --args=kustomize/overlays/dev
+or
+./gradlew kustomizeDeploy -Penv=dev
+
+kubectl apply -k kustomize/overlays/dev
+```
+To deploy on prod:
+```
+./gradlew kustomizeDeploy --args=kustomize/overlays/prod
+or
+./gradlew kustomizeDeploy -Penv=prod
+
+kubectl apply -k kustomize/overlays/prod
+```
+
+
+
