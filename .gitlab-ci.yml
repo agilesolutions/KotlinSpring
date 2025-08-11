@@ -47,7 +47,6 @@ build-job:       # This job runs in the build stage, which runs first.
   script:
     - echo "Compiling, build and package..."
     - gradle bootJar
-    - gradle generateHelmChart
     - echo "Build."
   artifacts:
     name: "application.jar"
