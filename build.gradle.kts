@@ -1,5 +1,6 @@
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import org.springframework.boot.gradle.tasks.bundling.BootJar
+import java.io.ByteArrayOutputStream
 
 plugins {
 	kotlin("jvm") version "1.9.25"
@@ -10,7 +11,7 @@ plugins {
 }
 
 group = "com.agilesolutions"
-version = "0.0.1-SNAPSHOT"
+version = "0.0.2"
 
 java {
 	toolchain {
@@ -83,6 +84,28 @@ sourceSets {
 	}
 }
 
+// Read environment from property (-Penv=dev/prod)
+val env: String = project.findProperty("env")?.toString() ?: "dev"
+val overlayDir = "kustomize/overlays/$env"
+
+// Function to read latest git tag or fallback
+fun gitVersion(): String {
+	return try {
+		val stdout = ByteArrayOutputStream()
+		exec {
+			commandLine("git", "describe", "--tags", "--abbrev=0")
+			standardOutput = stdout
+		}
+		stdout.toString().trim()
+	} catch (e: Exception) {
+		"0.1.0"
+	}
+}
+
+//version = gitVersion()
+
+val dockerImageName = "agilesolutions/allinone:${version}"
+
 /**
  * Explicit bootJar task customization
  */
@@ -91,4 +114,42 @@ tasks.withType<BootJar> {
 	archiveVersion.set("")              // omit version in filename
 	launchScript()                       // makes jar runnable with ./application.jar
 	mainClass.set("com.example.demo.DemoApplication") // main class for the application
+}
+
+tasks.register<Exec>("dockerBuild") {
+	group = "docker"
+	description = "Builds Docker image for current project version"
+	commandLine("docker", "build", "-t", dockerImageName, ".")
+}
+
+/*tasks.register<Exec>("dockerPush") {
+	group = "docker"
+	description = "Pushes Docker image to registry"
+	commandLine("docker", "push", dockerImageName)
+	dependsOn("dockerBuild")
+}*/
+
+tasks.register<Exec>("kustomizeDeploy") {
+	group = "deployment"
+	description = "Deploys current version to Kubernetes using kustomize overlay for $env"
+
+	doFirst {
+		println("Deploying overlay $overlayDir to environment: $env")
+		exec {
+			commandLine(
+				"kustomize",
+				"edit", "set", "image",
+				"agilesolutions/allinone=$dockerImageName"
+			)
+			workingDir = file(overlayDir)
+		}
+	}
+
+	commandLine("kubectl", "apply", "-k", overlayDir)
+	dependsOn("dockerBuild")
+}
+tasks.register("deploy") {
+	group = "deployment"
+	description = "Build, push, and deploy the current version"
+	dependsOn("kustomizeDeploy")
 }
