@@ -1,27 +1,21 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: demo-app
+  name: allinone
   labels:
-    app: demo-app
+    app: allinone
 spec:
-  replicas: 2
+  replicas: 1
   selector:
     matchLabels:
-      app: demo-app
+      app: allinone
   template:
     metadata:
       labels:
-        app: demo-app
+        app: allinone
     spec:
       containers:
-        - name: demo-app
-          image: myregistry.example.com/mygroup/demo-app:placeholder
+        - name: allinone
+          image: agilesolutions/allinone:latest
           ports:
             - containerPort: 8080
-          livenessProbe:
-            httpGet:
-              path: /
-              port: 8080
-            initialDelaySeconds: 15
-            periodSeconds: 20

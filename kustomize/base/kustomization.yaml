@@ -5,5 +5,5 @@ resources:
   - service.yaml
 # default image (will be overridden by overlays/CI)
 images:
-  - name: myregistry.example.com/mygroup/demo-app
-    newTag: "placeholder"
+  - name: agilesolutions/allinone
+    newTag: latest
