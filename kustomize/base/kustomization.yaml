@@ -7,4 +7,4 @@ resources:
 # default image (will be overridden by overlays/CI)
 images:
   - name: allinone
-    newName: agilesolutions/allinone
+    newTag: 0.0.1
