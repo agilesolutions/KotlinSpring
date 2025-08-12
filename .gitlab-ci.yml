@@ -27,7 +27,7 @@ include:
 
 variables:
   GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
-  IMAGE_NAME: $CI_REGISTRY_IMAGE/allinone
+  IMAGE_NAME: $CI_REGISTRY_IMAGE
   DOCKER_DRIVER: overlay2
   KUBE_CONFIG: "${KUBE_CONFIG}" # base64 encoded kubeconfig stored in GitLab CI variables
   KUSTOMIZE_DIR: "kustomize/overlays/prod"
@@ -69,7 +69,7 @@ docker-build:
   services:
     - docker:dind
   script:
-    - docker build -t $IMAGE_NAME:$CI_COMMIT_SHORT_SHA .
+    - docker build -t $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA .
 #    - docker login registry.gitlab.com
 #    - docker push $IMAGE_NAME:$CI_COMMIT_SHORT_SHA
 #  only:
@@ -85,9 +85,7 @@ deploy-kubectl:      # This job runs in the deploy stage.
     - kubectl version --client
   script:
     - echo "Now you can use kubectl commands you want"
-    - cd ${KUSTOMIZE_DIR}
-    - kustomize edit set image ${IMAGE_NAME}=${IMAGE_NAME}:${IMAGE_TAG}
-    - kustomize build .
+    - cd ${KUSTOMIZE_DIR} && kustomize edit set image allinone=$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA && kustomize build .
 #    - kustomize build . | kubectl apply -f -
 #    - kubectl config get-contexts
 #    - kubectl config use-context $(kubectl config current-context)

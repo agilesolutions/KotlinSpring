@@ -2,6 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: allinone
+  namespace: default
   labels:
     app: allinone
 spec:
@@ -16,6 +17,6 @@ spec:
     spec:
       containers:
         - name: allinone
-          image: agilesolutions/allinone:latest
+          image: allinone
           ports:
             - containerPort: 80

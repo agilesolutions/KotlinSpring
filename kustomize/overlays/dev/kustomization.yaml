@@ -10,10 +10,11 @@ patches:
       value: 1
   target:
     kind: Deployment
-    name: allinokne
-commonLabels:
-  env: dev
+    name: allinone
 images:
-- name: agilesolutions/allinone
-  newName: agilesolutions/allinone
-  newTag: 0.0.2
+  - name: allinone
+    newName: agilesolutions/allinone
+labels:
+- includeSelectors: true
+  pairs:
+    env: dev
