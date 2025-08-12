@@ -13,7 +13,7 @@ patches:
     name: allinone
 images:
   - name: allinone
-    newName: aallinone
+    newName: agilesolutions/allinone
 labels:
 - includeSelectors: true
   pairs:
