@@ -2,6 +2,7 @@ package com.agilesolutions.util
 
 import com.agilesolutions.dto.CourseDTO
 import com.agilesolutions.entity.Course
+import com.agilesolutions.entity.Instructor
 
 fun courseEntityList() = listOf(
     Course(null,
@@ -26,3 +27,23 @@ fun courseDTO(
     category,
     instructorId
 )
+
+fun courseEntityList(instructor: Instructor? = null) = listOf(
+    Course(null,
+        "Build RestFul APis using SpringBoot and Kotlin", "Development",
+        instructor),
+    Course(null,
+        "Build Reactive Microservices using Spring WebFlux/SpringBoot", "Development"
+        ,instructor
+    ),
+    Course(null,
+        "Wiremock for Java Developers", "Development" ,
+        instructor)
+)
+
+fun instructorEntity(name : String = "Robert Rong")
+        = Instructor(null, name)
+
+
+
+

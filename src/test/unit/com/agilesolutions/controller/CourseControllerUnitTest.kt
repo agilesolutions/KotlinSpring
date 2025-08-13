@@ -7,7 +7,6 @@ import com.agilesolutions.util.courseEntityList
 import com.ninjasquad.springmockk.MockkBean
 import io.mockk.every
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertAll
 import org.springframework.beans.factory.annotation.Autowired
@@ -33,12 +32,12 @@ class CourseControllerUnitTest {
     fun createCourse() {
 
         // GIVEN
-        every { courseService.createCourse(any()) } returns courseDTO( null,"Kotlin Basics", "Programming", null)
+        every { courseService.createCourse(any()) } returns courseDTO( null,"Kotlin Basics", "Programming", 1)
 
         // WHEN
         webTestClient.post()
             .uri("/v1/courses")
-            .bodyValue(courseDTO( null,"Kotlin Basics", "Programming", null))
+            .bodyValue(courseDTO( null,"Kotlin Basics", "Programming", 1))
             .exchange()
             .expectStatus().isCreated
             .expectBody(CourseDTO::class.java)
@@ -52,11 +51,10 @@ class CourseControllerUnitTest {
     }
 
     @Test
-    @Disabled
     fun createCourseWithValidationError() {
 
         // GIVEN
-        val invalidCourseDTO = courseDTO(null, "", "Programming", null)
+        val invalidCourseDTO = courseDTO(null, "", "Programming", 1)
 
         // WHEN
         webTestClient.post()
@@ -69,7 +67,7 @@ class CourseControllerUnitTest {
             .consumeWith { response ->
                 val errorMessage = response.responseBody
                 assert(errorMessage != null)
-                assert(errorMessage!!.contains("Course name cannot be blank"))
+                assert(errorMessage!!.contains("courseDTO.name must not be blank"))
             }
     }
 
@@ -82,7 +80,7 @@ class CourseControllerUnitTest {
         // WHEN
         webTestClient.post()
             .uri("/v1/courses")
-            .bodyValue(courseDTO(null, "Kotlin Basics", "Programming", null))
+            .bodyValue(courseDTO(null, "Kotlin Basics", "Programming", 1))
             .exchange()
             .expectStatus().is5xxServerError
             .expectBody(String::class.java)
@@ -98,7 +96,7 @@ class CourseControllerUnitTest {
     fun retrieveAllCourses() {
 
         // GIVEN
-        every { courseService.getAllCourses() } returns courseEntityList().map {
+        every { courseService.getAllCourses(any()) } returns courseEntityList().map {
             CourseDTO(it.id, it.name, it.category)
         }
 

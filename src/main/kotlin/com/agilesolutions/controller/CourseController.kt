@@ -22,9 +22,9 @@ class CourseController(val courseService: CourseService) {
     }
 
     @GetMapping
-    fun retrieveAllCourses(): List<CourseDTO> {
+    fun retrieveAllCourses(@RequestParam("name", required = false) name : String?): List<CourseDTO> {
         // Call the service to retrieve all courses
-        return courseService.getAllCourses()
+        return courseService.getAllCourses(name)
     }
 
     @GetMapping("/{id}")
