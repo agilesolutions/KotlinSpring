@@ -3,21 +3,29 @@ package com.agilesolutions.service
 import com.agilesolutions.dto.CourseDTO
 import com.agilesolutions.entity.Course
 import com.agilesolutions.exception.CourseNotFoundException
+import com.agilesolutions.exception.InstructorNotValidException
 import com.agilesolutions.repository.CourseRepository
 import mu.KLogging
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Propagation
+import org.springframework.transaction.annotation.Transactional
 
 @Service
-class CourseService(val courseRepository: CourseRepository) {
+@Transactional(propagation = Propagation.REQUIRED)
+class CourseService(val courseRepository: CourseRepository,
+    val instructorService: InstructorService) {
 
     companion object: KLogging()
 
     fun createCourse(courseDTO: CourseDTO): CourseDTO {
         // Logic to create a course using courseRepository
         // This could involve mapping courseDTO to an entity and saving it
+        val instructor = instructorService.findByInstructorId(courseDTO.instructorId ?: 0).orElseThrow {
+            InstructorNotValidException("Instructor with ID: ${courseDTO.instructorId} not found")
+        }
 
         val course = courseDTO.let {
-            Course(null, it.name, it.category)
+            Course(null, it.name, it.category, instructor)
         }
 
         courseRepository.save(course)
@@ -29,13 +37,16 @@ class CourseService(val courseRepository: CourseRepository) {
         }
     }
 
-    fun getAllCourses(): List<CourseDTO> {
+    fun getAllCourses(name : String?): List<CourseDTO> {
 
-        return courseRepository.findAll().map { course ->
-            CourseDTO(course.id, course.name, course.category)
+        val courses = name?.let {
+            courseRepository.findByNameContainingIgnoreCase(name)
+        } ?: courseRepository.findAll()
+
+        return courses.map { course ->
+            CourseDTO(course.id, course.name, course.category, course.instructor?.id)
         }.also {
             logger.info { "Retrieved ${it.size} courses" }
-
         }
 
     }
@@ -43,7 +54,7 @@ class CourseService(val courseRepository: CourseRepository) {
     fun getCourseById(id: Long): CourseDTO? {
         // Logic to retrieve a course by ID
         return courseRepository.findById(id.toInt()).map { course ->
-            CourseDTO(course.id, course.name, course.category)
+            CourseDTO(course.id, course.name, course.category, course.instructor?.id)
         }.orElse(null).also {
             if (it != null) {
                 logger.info { "Retrieved course with ID: ${it.id}" }
@@ -64,51 +75,6 @@ class CourseService(val courseRepository: CourseRepository) {
             CourseNotFoundException("Course with ID: $id not found")
         }).also {
             logger.info { "Updated course with ID: ${it.id}" }
-        }
-    }
-
-    fun getCoursesByCategory(category: String): List<CourseDTO> {
-        // Logic to retrieve courses by category
-        return courseRepository.findAll().filter { it.category == category }.map { course ->
-            CourseDTO(course.id, course.name, course.category)
-        }.also {
-            logger.info { "Retrieved ${it.size} courses in category: $category" }
-        }
-    }
-
-    fun getCoursesByName(name: String): List<CourseDTO> {
-        // Logic to retrieve courses by name
-        return courseRepository.findAll().filter { it.name.contains(name, ignoreCase = true) }.map { course ->
-            CourseDTO(course.id, course.name, course.category)
-        }.also {
-            logger.info { "Retrieved ${it.size} courses with name containing: $name" }
-        }
-    }
-
-    fun getCoursesByCategoryAndName(category: String, name: String): List<CourseDTO> {
-        // Logic to retrieve courses by category and name
-        return courseRepository.findAll().filter { it.category == category && it.name.contains(name, ignoreCase = true) }.map { course ->
-            CourseDTO(course.id, course.name, course.category)
-        }.also {
-            logger.info { "Retrieved ${it.size} courses in category: $category with name containing: $name" }
-        }
-    }
-
-    fun getCoursesByCategoryOrName(category: String, name: String): List<CourseDTO> {
-        // Logic to retrieve courses by category or name
-        return courseRepository.findAll().filter { it.category == category || it.name.contains(name, ignoreCase = true) }.map { course ->
-            CourseDTO(course.id, course.name, course.category)
-        }.also {
-            logger.info { "Retrieved ${it.size} courses in category: $category or with name containing: $name" }
-        }
-    }
-
-    fun getCoursesByCategoryAndNameOrId(category: String, name: String, id: Long): List<CourseDTO> {
-        // Logic to retrieve courses by category and name or ID
-        return courseRepository.findAll().filter { (it.category == category && it.name.contains(name, ignoreCase = true)) || it.id == id.toInt() }.map { course ->
-            CourseDTO(course.id, course.name, course.category)
-        }.also {
-            logger.info { "Retrieved ${it.size} courses in category: $category with name containing: $name or ID: $id" }
         }
     }
 

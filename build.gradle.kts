@@ -23,6 +23,15 @@ repositories {
 	mavenCentral()
 }
 
+extra["testcontainersVersion"] = "1.20.1"
+
+dependencyManagement {
+	imports {
+		mavenBom("org.testcontainers:testcontainers-bom:${property("testcontainersVersion")}")
+	}
+}
+
+
 dependencies {
 
 	//web
@@ -45,8 +54,8 @@ dependencies {
 
 	//db
 	implementation("org.springframework.boot:spring-boot-starter-data-jpa")
-	runtimeOnly("com.h2database:h2")
-//    runtimeOnly("org.postgresql:postgresql")
+	//runtimeOnly("com.h2database:h2")
+    runtimeOnly("org.postgresql:postgresql")
 
 	// swagger ui for testing
 	implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.9")
@@ -58,6 +67,9 @@ dependencies {
 	testImplementation("io.mockk:mockk:1.10.4")
 	testImplementation("com.ninja-squad:springmockk:3.0.1")
 
+	//test-containers
+	testImplementation("org.testcontainers:junit-jupiter")
+	testImplementation("org.testcontainers:postgresql")
 
 }
 

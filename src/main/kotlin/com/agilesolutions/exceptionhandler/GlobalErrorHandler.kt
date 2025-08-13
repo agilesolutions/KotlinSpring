@@ -1,5 +1,7 @@
 package com.agilesolutions.exceptionhandler
 
+import com.agilesolutions.exception.CourseNotFoundException
+import com.agilesolutions.exception.InstructorNotValidException
 import mu.KLogging
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
@@ -35,6 +37,30 @@ class GlobalErrorHandler : ResponseEntityExceptionHandler() {
             .body(errors.joinToString ( ", " ) { it })
     }
 
+    fun handleCourseNotFoundException(
+        ex: CourseNotFoundException,
+        request: WebRequest
+    ): ResponseEntity<Any> {
+
+        logger.error("Course not found: ${ex.message}", ex)
+
+        return ResponseEntity
+            .status(HttpStatus.NOT_FOUND)
+            .body("Course not found: ${ex.message}")
+    }
+
+    fun handleInstructorNotValidException(
+        ex: InstructorNotValidException,
+        request: WebRequest
+    ): ResponseEntity<Any> {
+
+        logger.error("Instructor not valid: ${ex.message}", ex)
+
+        return ResponseEntity
+            .status(HttpStatus.BAD_REQUEST)
+            .body("Instructor not valid: ${ex.message}")
+    }
+
     @ExceptionHandler(Exception::class)
     fun handleAllExceptions(
         ex: Exception,
@@ -47,4 +73,5 @@ class GlobalErrorHandler : ResponseEntityExceptionHandler() {
             .status(HttpStatus.INTERNAL_SERVER_ERROR)
             .body("An unexpected error occurred: ${ex.message}")
     }
+
 }

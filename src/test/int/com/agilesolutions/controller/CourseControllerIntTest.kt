@@ -1,23 +1,29 @@
 package com.agilesolutions.controller
 
 import com.agilesolutions.dto.CourseDTO
+import com.agilesolutions.entity.Course
 import com.agilesolutions.repository.CourseRepository
+import com.agilesolutions.repository.InstructorRepository
+import com.agilesolutions.util.PostgresContainerInitializer
 import com.agilesolutions.util.courseEntityList
+import com.agilesolutions.util.instructorEntity
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeEach
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertAll
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase
 import org.springframework.boot.test.autoconfigure.web.reactive.AutoConfigureWebTestClient
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.web.reactive.server.WebTestClient
+import org.springframework.web.util.UriComponentsBuilder
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
 @AutoConfigureWebTestClient
-class CourseControllerIntTest {
+@AutoConfigureTestDatabase(replace= AutoConfigureTestDatabase.Replace.NONE)
+class CourseControllerIntTest: PostgresContainerInitializer() {
 
     @Autowired
     private lateinit var webTestClient: WebTestClient
@@ -26,18 +32,26 @@ class CourseControllerIntTest {
     @Autowired
     private lateinit var courseRepository: CourseRepository
 
+    @Autowired
+    private lateinit var instructorRepository: InstructorRepository
+
     @BeforeEach
     fun setUp() {
-        // Clear the repository before each test
         courseRepository.deleteAll()
-        courseRepository.saveAll(courseEntityList())
+        instructorRepository.deleteAll()
+
+        val instructor = instructorEntity()
+        instructorRepository.save(instructor)
+
+        val courses = courseEntityList(instructor)
+        courseRepository.saveAll(courses)
     }
 
     @Test
     fun createCourse() {
 
         // GIVEN
-        val courseDTO = CourseDTO( null,"Kotlin Basics", "Programming")
+        val courseDTO = CourseDTO( null,"Kotlin Basics", "Programming", instructorRepository.findAll().first()!!.id)
 
         // WHEN
         webTestClient.post()
@@ -82,16 +96,44 @@ class CourseControllerIntTest {
     }
 
     @Test
-    @Disabled
+    fun retrieveCoursesByName() {
+
+        // GIVEN
+        val uri = UriComponentsBuilder.fromUriString("/v1/courses")
+            .queryParam("name", "SpringBoot")
+            .build().toUriString()
+
+        // WHEN
+        val courseDTOs = webTestClient
+            .get()
+            .uri(uri)
+            .exchange()
+            .expectStatus().isOk
+            .expectBodyList(CourseDTO::class.java)
+            .returnResult()
+            .responseBody
+
+        // THEN
+        assert(courseDTOs != null)
+        assertEquals(2, courseDTOs!!.size)
+        assertEquals("Build RestFul APis using SpringBoot and Kotlin", courseDTOs[0].name)
+    }
+
+    @Test
     fun updateCourse() {
 
         // GIVEN
-        val courseId = 1
-        val updatedCourseDTO = CourseDTO(courseId, "Updated Course Name", "Updated Category")
+        val instructor = instructorRepository.findInstructorByName("Robert Rong")
+        val courseEntity = Course(null,
+            "Apache Kafka for Developers using Spring Boot", "Development",
+            instructor)
+        courseRepository.save(courseEntity)
+
+        val updatedCourseDTO = CourseDTO(courseEntity.id, "Updated Course Name", "Updated Category")
 
         // WHEN
         webTestClient.put()
-            .uri("/v1/courses/$courseId")
+            .uri("/v1/courses/${courseEntity.id}")
             .bodyValue(updatedCourseDTO)
             .exchange()
             .expectStatus().isOk
@@ -106,21 +148,25 @@ class CourseControllerIntTest {
     }
 
     @Test
-    @Disabled
     fun deleteCourse() {
 
         // GIVEN
-        val courseId = 1
+        val instructor = instructorRepository.findInstructorByName("Robert Rong")
+        val courseEntity = Course(null,
+            "Apache Kafka for Developers using Spring Boot", "Development" ,
+            instructor)
+
+        courseRepository.save(courseEntity)
 
         // WHEN
         webTestClient.delete()
-            .uri("/v1/courses/$courseId")
+            .uri("/v1/courses/${courseEntity.id}")
             .exchange()
             .expectStatus().isNoContent
 
         // THEN
         webTestClient.get()
-            .uri("/v1/courses/$courseId")
+            .uri("/v1/courses/${courseEntity.id}")
             .exchange()
             .expectStatus().is5xxServerError
     }
