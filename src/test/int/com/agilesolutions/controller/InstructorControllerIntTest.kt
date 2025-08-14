@@ -2,6 +2,7 @@ package com.agilesolutions.controller
 
 import com.agilesolutions.dto.InstructorDTO
 import com.agilesolutions.repository.CourseRepository
+import com.agilesolutions.repository.InstructorRepository
 import com.agilesolutions.util.PostgresContainerInitializer
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -23,7 +24,7 @@ class InstructorControllerIntTest: PostgresContainerInitializer() {
     // Add tests for CourseController here
 
     @Autowired
-    private lateinit var instructorRepository: CourseRepository
+    private lateinit var instructorRepository: InstructorRepository
 
     @BeforeEach
     fun setUp() {
