@@ -59,6 +59,7 @@ unit-test-job:   # This job runs in the test stage.
   #  stage: test    # It only starts when the job in the build stage completes successfully.
   # image: gradle:8.7-jdk21
   # Read https://stackoverflow.com/questions/61105333/cannot-connect-to-the-docker-daemon-at-tcp-localhost2375-is-the-docker-daem
+  # Read https://docs.localstack.cloud/aws/tutorials/gitlab-ci-testcontainers/
   services:
     - name: docker:dind
       command: ["--tls=false", "--host=tcp://]docker:2375", "--host=unix:///var/run/docker.sock"]
