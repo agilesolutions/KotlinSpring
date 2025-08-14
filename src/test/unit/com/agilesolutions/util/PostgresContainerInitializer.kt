@@ -19,7 +19,8 @@ open class PostgresContainerInitializer {
         val localPort = 5432
 
         @Container
-        val postgresDB = PostgreSQLContainer<Nothing>(DockerImageName.parse("postgres:13-alpine")).apply {
+        val postgresDB = PostgreSQLContainer<Nothing>(DockerImageName.parse("postgres:latest")).apply {
+            withReuse(true) // Enable container reuse to speed up tests
             withDatabaseName("testdb")
             withUsername("postgres")
             withPassword("secret")
@@ -27,7 +28,15 @@ open class PostgresContainerInitializer {
             withCreateContainerCmdModifier(
                 { cmd -> cmd.withHostConfig(HostConfig().withPortBindings(PortBinding(Ports.Binding.bindPort(localPort), ExposedPort(
                     containerPort))))})
+            setCommand("postgres","-c","max_connections=2000")
             start()
+            // Ensure the container is started before tests run
+            isRunning
+            println("PostgreSQL container started on port $localPort")
+            println("JDBC URL: ${getJdbcUrl()}")
+            println("Username: ${getUsername()}")
+            println("Password: ${getPassword()}")
+
         }
 
         @JvmStatic
