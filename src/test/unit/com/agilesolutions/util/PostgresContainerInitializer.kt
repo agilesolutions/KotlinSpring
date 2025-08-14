@@ -16,7 +16,7 @@ open class PostgresContainerInitializer {
     companion object {
 
         val containerPort = 5438
-        val localPort = 2375
+        val localPort = 5438
 
         @Container
         val postgresDB = PostgreSQLContainer<Nothing>(DockerImageName.parse("postgres:latest")).apply {

@@ -64,9 +64,9 @@ unit-test-job:   # This job runs in the test stage.
   services:
     - name: docker:dind
       command: ["--tls=false", "--host=tcp://]docker:2375", "--host=unix:///var/run/docker.sock"]
-      alias: docker
+      alias: localhost
   variables:
-    DOCKER_HOST: tcp://docker:2375
+    DOCKER_HOST: tcp://localhost:2375
     # Use the overlay fs driver for improved performance:
     DOCKER_DRIVER: overlay2
     DOCKER_TLS_CERTDIR: ""
