@@ -27,9 +27,13 @@ cache:
     - .gradle/caches
     - /var/lib/docker  # Cache Docker layers for Testcontainers
 
-#before_script:
-#  - chmod +x ./gradlew  # if using the Gradle wrapper
-#  - ./gradlew --version
+before_script:
+  - export DOCKER_HOST="tcp://docker:2375" # Needed for Testcontainers in CI
+  - chmod +x gradlew
+
+services:
+  - name: docker:dind
+    alias: docker
 
 prepare-docker-cache:
   stage: prepare
