@@ -63,7 +63,7 @@ unit-test-job:   # This job runs in the test stage.
   # (`docker run -p 5000:5000 yourimage`) it will be exposed at docker:5000.
   services:
     - name: docker:dind
-      command: ["--tls=false", "--host=tcp://]docker:2375", "--host=unix:///var/run/docker.sock"]
+      command: ["--tls=false"]
       alias: localhost
   variables:
     DOCKER_HOST: tcp://localhost:2375
