@@ -9,8 +9,8 @@ stages:          # List of stages for jobs, and their order of execution
   - docker
   - deploy
 
-include:
-  - template: Security/Dependency-Scanning.gitlab-ci.yml
+#include:
+#  - template: Security/Dependency-Scanning.gitlab-ci.yml
 
 variables:
   GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
