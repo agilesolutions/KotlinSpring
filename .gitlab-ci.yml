@@ -29,7 +29,6 @@ cache:
 
 before_script:
   - export DOCKER_HOST="tcp://docker:2375" # Needed for Testcontainers in CI
-  - chmod +x gradlew
 
 services:
   - name: docker:dind
