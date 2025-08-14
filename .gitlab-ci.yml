@@ -56,17 +56,18 @@ build-job:       # This job runs in the build stage, which runs first.
       - build/libs/
 
 unit-test-job:   # This job runs in the test stage.
-  #  stage: test    # It only starts when the job in the build stage completes successfully.
-  # image: gradle:8.7-jdk21
   # Read https://stackoverflow.com/questions/61105333/cannot-connect-to-the-docker-daemon-at-tcp-localhost2375-is-the-docker-daem
   # Read https://docs.localstack.cloud/aws/tutorials/gitlab-ci-testcontainers/
+  # This will run a Docker daemon in a container (Docker-In-Docker), which will
+  # be available at docker:2375. If you make e.g. port 5000 public in Docker
+  # (`docker run -p 5000:5000 yourimage`) it will be exposed at docker:5000.
   services:
     - name: docker:dind
       command: ["--tls=false", "--host=tcp://]docker:2375", "--host=unix:///var/run/docker.sock"]
       alias: docker
   variables:
     DOCKER_HOST: tcp://docker:2375
-    # Use the overlayfs driver for improved performance:
+    # Use the overlay fs driver for improved performance:
     DOCKER_DRIVER: overlay2
     DOCKER_TLS_CERTDIR: ""
     TESTCONTAINERS_RYUK_DISABLED: "true" # Optional, speeds up CI
