@@ -27,6 +27,7 @@ open class PostgresContainerInitializer {
             withCreateContainerCmdModifier(
                 { cmd -> cmd.withHostConfig(HostConfig().withPortBindings(PortBinding(Ports.Binding.bindPort(localPort), ExposedPort(
                     containerPort))))})
+            start()
         }
 
         @JvmStatic
