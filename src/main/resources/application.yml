@@ -22,6 +22,15 @@ spring:
       #    url: jdbc:postgresql://localhost:5432/courses
       username: postgres
       password: postgres
+      hikari:
+        pool-name: course-service-pool
+        maximum-pool-size: 10
+        minimum-idle: 2
+        idle-timeout: 60000
+        max-lifetime: 1800000
+        connection-test-query: SELECT 1
+        connection-timeout: 300000
+        validation-timeout: 300000
     jpa:
       #    database: h2
       #    database-platform: org.hibernate.dialect.H2Dialect
