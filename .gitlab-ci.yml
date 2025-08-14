@@ -60,6 +60,7 @@ unit-test-job:   # This job runs in the test stage.
   image: gradle:8.7-jdk21
   services:
     - name: docker:dind
+      command: ["--tls=false", "--host=tcp://]docker:2375", "--host=unix:///var/run/docker.sock"]
       alias: docker
   variables:
     DOCKER_HOST: tcp://docker:2375
