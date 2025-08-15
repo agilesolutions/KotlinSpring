@@ -1,6 +1,6 @@
-import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import org.springframework.boot.gradle.tasks.bundling.BootJar
 import java.io.ByteArrayOutputStream
+import com.github.davidmc24.gradle.plugin.avro.GenerateAvroJavaTask
 
 plugins {
 	kotlin("jvm") version "1.9.25"
@@ -8,6 +8,7 @@ plugins {
 	id("org.springframework.boot") version "3.5.4"
 	id("io.spring.dependency-management") version "1.1.7"
 	kotlin("plugin.jpa") version "1.9.25"
+	id("com.github.davidmc24.gradle.plugin.avro") version "1.9.1" // Avro plugin
 }
 
 group = "com.agilesolutions"
@@ -21,6 +22,9 @@ java {
 
 repositories {
 	mavenCentral()
+	maven {
+		url = uri("https://packages.confluent.io/maven/")
+	}
 }
 
 extra["testcontainersVersion"] = "1.20.1"
@@ -36,6 +40,9 @@ dependencies {
 
 	//web
 	implementation("org.springframework.boot:spring-boot-starter-web")
+	implementation("org.springframework.boot:spring-boot-starter-logging")
+	implementation("org.springframework.boot:spring-boot-starter-actuator")
+
 
 	//web
 	implementation("org.springframework.boot:spring-boot-starter-validation")
@@ -51,17 +58,25 @@ dependencies {
 	//logging
 	implementation("io.github.microutils:kotlin-logging-jvm:2.0.11")
 
-
 	//db
 	implementation("org.springframework.boot:spring-boot-starter-data-jpa")
-	//runtimeOnly("com.h2database:h2")
-    runtimeOnly("org.postgresql:postgresql")
+	runtimeOnly("com.h2database:h2")
+    //runtimeOnly("org.postgresql:postgresql")
+
+	// kafka & avro
+	implementation("org.springframework.kafka:spring-kafka")
+	implementation("org.springframework.kafka:spring-kafka-test")
+	implementation("org.apache.kafka:kafka-clients:3.7.0")
+	implementation("io.confluent:kafka-avro-serializer:7.7.0")
+	implementation("io.confluent:kafka-schema-registry-client:7.7.0")
+	implementation("org.apache.avro:avro:1.11.3")
 
 	// swagger ui for testing
 	implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.9")
 	implementation("org.springdoc:springdoc-openapi-starter-webmvc-api:2.8.9")
 
 	testImplementation("org.springframework.boot:spring-boot-starter-test")
+	testImplementation("org.springframework.kafka:spring-kafka-test")
 	testImplementation("org.springframework:spring-webflux")
 	testImplementation("org.springframework.boot:spring-boot-starter-webflux")
 	testImplementation("io.mockk:mockk:1.10.4")
@@ -92,7 +107,7 @@ tasks.withType<Test> {
 sourceSets {
 	test {
 		java {
-			setSrcDirs(listOf("src/test/int", "src/test/unit"))
+			setSrcDirs(listOf("src/test/int", "src/test/unit", "${layout.buildDirectory}/generated-sources/avro"))
 		}
 	}
 }
@@ -118,6 +133,18 @@ fun gitVersion(): String {
 //version = gitVersion()
 
 val dockerImageName = "agilesolutions/allinone:${version}"
+/*
+* https://stackoverflow.com/questions/66432418/using-avro-to-java-plugin-in-gradle-kotlin-dsl
+ */
+tasks.register<com.github.davidmc24.gradle.plugin.avro.GenerateAvroJavaTask>("generateAvro") {
+	source("src/main/resources/avro")
+	setOutputDir(file("src/main/kotlin"))
+}
+
+// Ensure Avro code is generated before compiling Java
+tasks.named("compileJava") {
+	dependsOn("generateAvro")
+}
 
 /**
  * Explicit bootJar task customization

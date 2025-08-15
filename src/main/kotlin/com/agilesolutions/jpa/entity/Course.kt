@@ -1,4 +1,4 @@
-package com.agilesolutions.entity
+package com.agilesolutions.jpa.entity
 
 import jakarta.persistence.*
 

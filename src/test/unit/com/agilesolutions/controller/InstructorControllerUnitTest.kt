@@ -1,7 +1,8 @@
 package com.agilesolutions.controller
 
-import com.agilesolutions.dto.InstructorDTO
-import com.agilesolutions.service.InstructorService
+import com.agilesolutions.jpa.dto.InstructorDTO
+import com.agilesolutions.jpa.controller.InstructorController
+import com.agilesolutions.jpa.service.InstructorService
 import com.ninjasquad.springmockk.MockkBean
 import io.mockk.every
 import org.junit.jupiter.api.Test

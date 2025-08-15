@@ -1,6 +1,6 @@
-package com.agilesolutions.repository
+package com.agilesolutions.jpa.repository
 
-import com.agilesolutions.entity.Instructor
+import com.agilesolutions.jpa.entity.Instructor
 import org.springframework.data.repository.CrudRepository
 
 interface InstructorRepository: CrudRepository<Instructor, Int> {

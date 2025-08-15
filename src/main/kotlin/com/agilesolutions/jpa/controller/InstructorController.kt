@@ -1,7 +1,7 @@
-package com.agilesolutions.controller
+package com.agilesolutions.jpa.controller
 
-import com.agilesolutions.dto.InstructorDTO
-import com.agilesolutions.service.InstructorService
+import com.agilesolutions.jpa.dto.InstructorDTO
+import com.agilesolutions.jpa.service.InstructorService
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.validation.annotation.Validated

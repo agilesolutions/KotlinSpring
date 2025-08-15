@@ -1,8 +1,8 @@
 package com.agilesolutions.util
 
-import com.agilesolutions.dto.CourseDTO
-import com.agilesolutions.entity.Course
-import com.agilesolutions.entity.Instructor
+import com.agilesolutions.jpa.dto.CourseDTO
+import com.agilesolutions.jpa.entity.Course
+import com.agilesolutions.jpa.entity.Instructor
 
 fun courseEntityList() = listOf(
     Course(null,

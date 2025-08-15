@@ -1,8 +1,8 @@
-package com.agilesolutions.controller
+package com.agilesolutions.jpa.controller
 
-import com.agilesolutions.dto.CourseDTO
+import com.agilesolutions.jpa.dto.CourseDTO
 import com.agilesolutions.exception.CourseNotFoundException
-import com.agilesolutions.service.CourseService
+import com.agilesolutions.jpa.service.CourseService
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.validation.annotation.Validated

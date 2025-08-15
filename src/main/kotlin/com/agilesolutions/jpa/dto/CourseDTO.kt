@@ -1,4 +1,4 @@
-package com.agilesolutions.dto
+package com.agilesolutions.jpa.dto
 
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotNull

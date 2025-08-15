@@ -1,8 +1,8 @@
-package com.agilesolutions.service
+package com.agilesolutions.jpa.service
 
-import com.agilesolutions.dto.InstructorDTO
-import com.agilesolutions.entity.Instructor
-import com.agilesolutions.repository.InstructorRepository
+import com.agilesolutions.jpa.dto.InstructorDTO
+import com.agilesolutions.jpa.entity.Instructor
+import com.agilesolutions.jpa.repository.InstructorRepository
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Propagation
 import org.springframework.transaction.annotation.Transactional

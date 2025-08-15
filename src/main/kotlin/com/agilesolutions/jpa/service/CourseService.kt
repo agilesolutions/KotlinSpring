@@ -1,10 +1,10 @@
-package com.agilesolutions.service
+package com.agilesolutions.jpa.service
 
-import com.agilesolutions.dto.CourseDTO
-import com.agilesolutions.entity.Course
+import com.agilesolutions.jpa.dto.CourseDTO
+import com.agilesolutions.jpa.entity.Course
 import com.agilesolutions.exception.CourseNotFoundException
 import com.agilesolutions.exception.InstructorNotValidException
-import com.agilesolutions.repository.CourseRepository
+import com.agilesolutions.jpa.repository.CourseRepository
 import mu.KLogging
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Propagation
@@ -13,7 +13,8 @@ import org.springframework.transaction.annotation.Transactional
 @Service
 @Transactional(propagation = Propagation.REQUIRED)
 class CourseService(val courseRepository: CourseRepository,
-    val instructorService: InstructorService) {
+                    val instructorService: InstructorService
+) {
 
     companion object: KLogging()
 

@@ -1,0 +1,8 @@
+{"namespace": "com.agilesolutions.kafka.model",
+  "type": "record",
+  "name": "Instructor",
+  "fields": [
+    {"name": "id",  "type": ["int", "null"]},
+    {"name": "name",  "type": ["string", "null"]}
+  ]
+}

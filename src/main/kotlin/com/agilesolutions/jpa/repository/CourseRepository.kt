@@ -1,6 +1,6 @@
-package com.agilesolutions.repository
+package com.agilesolutions.jpa.repository
 
-import com.agilesolutions.entity.Course
+import com.agilesolutions.jpa.entity.Course
 import org.springframework.data.jpa.repository.Query
 import org.springframework.data.repository.CrudRepository
 

@@ -1,7 +1,8 @@
 package com.agilesolutions.controller
 
-import com.agilesolutions.dto.CourseDTO
-import com.agilesolutions.service.CourseService
+import com.agilesolutions.jpa.dto.CourseDTO
+import com.agilesolutions.jpa.controller.CourseController
+import com.agilesolutions.jpa.service.CourseService
 import com.agilesolutions.util.courseDTO
 import com.agilesolutions.util.courseEntityList
 import com.ninjasquad.springmockk.MockkBean

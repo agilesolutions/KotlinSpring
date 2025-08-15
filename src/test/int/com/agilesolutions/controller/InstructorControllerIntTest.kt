@@ -1,8 +1,7 @@
 package com.agilesolutions.controller
 
-import com.agilesolutions.dto.InstructorDTO
-import com.agilesolutions.repository.CourseRepository
-import com.agilesolutions.repository.InstructorRepository
+import com.agilesolutions.jpa.dto.InstructorDTO
+import com.agilesolutions.jpa.repository.InstructorRepository
 import com.agilesolutions.util.PostgresContainerInitializer
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Disabled
