@@ -1,6 +1,5 @@
 import org.springframework.boot.gradle.tasks.bundling.BootJar
 import java.io.ByteArrayOutputStream
-import com.github.davidmc24.gradle.plugin.avro.GenerateAvroJavaTask
 
 plugins {
 	kotlin("jvm") version "1.9.25"
@@ -66,7 +65,7 @@ dependencies {
 	// kafka & avro
 	implementation("org.springframework.kafka:spring-kafka")
 	implementation("org.springframework.kafka:spring-kafka-test")
-	implementation("org.apache.kafka:kafka-clients:3.7.0")
+	implementation("org.apache.kafka:kafka-clients:4.0.0")
 	implementation("io.confluent:kafka-avro-serializer:7.7.0")
 	implementation("io.confluent:kafka-schema-registry-client:7.7.0")
 	implementation("org.apache.avro:avro:1.11.3")
@@ -107,7 +106,7 @@ tasks.withType<Test> {
 sourceSets {
 	test {
 		java {
-			setSrcDirs(listOf("src/test/int", "src/test/unit", "${layout.buildDirectory}/generated-sources/avro"))
+			setSrcDirs(listOf("src/test/int", "src/test/unit"))
 		}
 	}
 }
@@ -142,7 +141,7 @@ tasks.register<com.github.davidmc24.gradle.plugin.avro.GenerateAvroJavaTask>("ge
 }
 
 // Ensure Avro code is generated before compiling Java
-tasks.named("compileJava") {
+tasks.named("compileKotlin") {
 	dependsOn("generateAvro")
 }
 

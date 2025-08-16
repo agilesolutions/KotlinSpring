@@ -9,7 +9,7 @@ import org.springframework.validation.annotation.Validated
 import org.springframework.web.bind.annotation.*
 
 @RestController
-@RequestMapping("/v1/courses")
+@RequestMapping("/v1/jpa/courses")
 @Validated
 class CourseController(val courseService: CourseService) {
 
