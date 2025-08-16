@@ -25,7 +25,7 @@ import org.springframework.web.util.UriComponentsBuilder
 @AutoConfigureWebTestClient
 @AutoConfigureTestDatabase(replace= AutoConfigureTestDatabase.Replace.NONE)
 @Disabled
-class CourseControllerIntTest: PostgresContainerInitializer() {
+class CourseControllerJPAKafkaIntTest: PostgresContainerInitializer() {
 
     @Autowired
     private lateinit var webTestClient: WebTestClient

@@ -12,8 +12,8 @@ import org.springframework.transaction.annotation.Transactional
 
 @Service
 @Transactional(propagation = Propagation.REQUIRED)
-class CourseService(val courseRepository: CourseRepository,
-                    val instructorService: InstructorService
+class CourseServiceJPA(val courseRepository: CourseRepository,
+                       val instructorService: InstructorService
 ) {
 
     companion object: KLogging()

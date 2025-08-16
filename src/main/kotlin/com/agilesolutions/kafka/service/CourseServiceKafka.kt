@@ -13,7 +13,7 @@ import java.time.Duration
 
 
 @Service
-class CourseService(val consumer: Consumer<String, Course>?) {
+class CourseServiceKafka(val consumer: Consumer<String, Course>?) {
 
     companion object: KLogging()
 
@@ -49,7 +49,7 @@ class CourseService(val consumer: Consumer<String, Course>?) {
         //consumer.close();
 
         return courses.map { course ->
-            CourseDTO(course.id, course.name, course.category, course.instructor?.id)
+            CourseDTO(course.id, course.name, course.category, course.instructorId)
         }.also {
             logger.info { "Retrieved ${it.size} courses" }
         }

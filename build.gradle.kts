@@ -74,6 +74,9 @@ dependencies {
 	implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.9")
 	implementation("org.springdoc:springdoc-openapi-starter-webmvc-api:2.8.9")
 
+	implementation("org.projectlombok:lombok:1.18.34")
+	annotationProcessor("org.projectlombok:lombok:1.18.34")
+
 	testImplementation("org.springframework.boot:spring-boot-starter-test")
 	testImplementation("org.springframework.kafka:spring-kafka-test")
 	testImplementation("org.springframework:spring-webflux")
@@ -137,7 +140,7 @@ val dockerImageName = "agilesolutions/allinone:${version}"
  */
 tasks.register<com.github.davidmc24.gradle.plugin.avro.GenerateAvroJavaTask>("generateAvro") {
 	source("src/main/resources/avro")
-	setOutputDir(file("src/main/kotlin"))
+	setOutputDir(file("src/main/java"))
 }
 
 // Ensure Avro code is generated before compiling Java
