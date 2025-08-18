@@ -21,7 +21,7 @@ import org.springframework.test.web.reactive.server.WebTestClient
         org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration::class
     ])
 @AutoConfigureWebTestClient
-class CourseControllerJPAKafkaUnitTest {
+class CourseControllerJPAUnitTest {
 
     @Autowired
     private lateinit var webTestClient: WebTestClient
@@ -37,7 +37,7 @@ class CourseControllerJPAKafkaUnitTest {
 
         // WHEN
         webTestClient.post()
-            .uri("/v1/courses")
+            .uri("/v1/jpa/courses")
             .bodyValue(courseDTO( null,"Kotlin Basics", "Programming", 1))
             .exchange()
             .expectStatus().isCreated
@@ -59,7 +59,7 @@ class CourseControllerJPAKafkaUnitTest {
 
         // WHEN
         webTestClient.post()
-            .uri("/v1/courses")
+            .uri("/v1/jpa/courses")
             .bodyValue(invalidCourseDTO)
             .exchange()
             .expectStatus().isBadRequest
@@ -80,7 +80,7 @@ class CourseControllerJPAKafkaUnitTest {
 
         // WHEN
         webTestClient.post()
-            .uri("/v1/courses")
+            .uri("/v1/jpa/courses")
             .bodyValue(courseDTO(null, "Kotlin Basics", "Programming", 1))
             .exchange()
             .expectStatus().is5xxServerError
@@ -103,7 +103,7 @@ class CourseControllerJPAKafkaUnitTest {
 
         val courseDTOs = webTestClient
             .get()
-            .uri("/v1/courses")
+            .uri("/v1/jpa/courses")
             .exchange()
             .expectStatus().isOk
             .expectBodyList(CourseDTO::class.java)
@@ -134,7 +134,7 @@ class CourseControllerJPAKafkaUnitTest {
 
         // WHEN
         webTestClient.put()
-            .uri("/v1/courses/$courseId")
+            .uri("/v1/jpa/courses/$courseId")
             .bodyValue(updatedCourseDTO)
             .exchange()
             .expectStatus().isOk
@@ -159,7 +159,7 @@ class CourseControllerJPAKafkaUnitTest {
 
         // WHEN
         webTestClient.delete()
-            .uri("/v1/courses/$courseId")
+            .uri("/v1/jpa/courses/$courseId")
             .exchange()
             .expectStatus().isNoContent
             // THEN
