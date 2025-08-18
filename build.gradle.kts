@@ -65,7 +65,7 @@ dependencies {
 	// kafka & avro
 	implementation("org.springframework.kafka:spring-kafka")
 	implementation("org.springframework.kafka:spring-kafka-test")
-	implementation("org.apache.kafka:kafka-clients:4.0.0")
+	implementation("org.apache.kafka:kafka-clients:3.9.1")
 	implementation("io.confluent:kafka-avro-serializer:7.7.0")
 	implementation("io.confluent:kafka-schema-registry-client:7.7.0")
 	implementation("org.apache.avro:avro:1.11.3")

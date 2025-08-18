@@ -29,7 +29,11 @@ class KafkaConfig {
     @Bean
     fun broker(): EmbeddedKafkaBroker {
         val broker = EmbeddedKafkaKraftBroker(1, 1, "default")
-            .brokerProperties(Map.of("listeners", "PLAINTEXT://localhost:9092", "port", "9092"))
+            .brokerProperties(Map.of("listeners", "PLAINTEXT://localhost:9092, CONTROLLER://localhost:9093, EXTERNAL://localhost:9094",
+                "auto.create.topics.enable","true",
+                "port", "9092",
+                "advertised.listeners", "PLAINTEXT://localhost:9092, CONTROLLER://localhost:9093, EXTERNAL://localhost:9094",
+                "listener.security.protocol.map", "PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT,EXTERNAL:PLAINTEXT"))
         return broker
     }
 
