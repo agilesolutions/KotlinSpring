@@ -95,7 +95,7 @@ dependencies {
 	//test-containers
 	testImplementation("org.testcontainers:junit-jupiter")
 	testImplementation("org.testcontainers:postgresql")
-	testImplementation("org.testcontainers:postgresql")
+	runtimeOnly("org.postgresql:postgresql")
 	testImplementation("org.testcontainers:mongodb")
 	testImplementation("org.testcontainers:kafka")
 
