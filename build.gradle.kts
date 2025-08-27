@@ -1,3 +1,4 @@
+import org.gradle.api.tasks.testing.logging.TestLogEvent
 import org.springframework.boot.gradle.tasks.bundling.BootJar
 import java.io.ByteArrayOutputStream
 
@@ -116,14 +117,6 @@ tasks.withType<Test> {
 	useJUnitPlatform()
 }
 
-sourceSets {
-	test {
-		java {
-			setSrcDirs(listOf("src/test/int", "src/test/unit"))
-		}
-	}
-}
-
 // Read environment from property (-Penv=dev/prod)
 val env: String = project.findProperty("env")?.toString() ?: "dev"
 val overlayDir = "kustomize/overlays/$env"
@@ -206,23 +199,56 @@ tasks.register("deploy") {
 	dependsOn("kustomizeDeploy")
 }
 
-tasks.test {
-	// Always show results in console
+// https://jskim1991.medium.com/gradle-creating-a-new-source-set-for-integration-test-using-kotlin-dsl-f5b67da2aea3
+tasks.withType<Test> {
+	useJUnitPlatform()
+
 	testLogging {
-		events(
-			org.gradle.api.tasks.testing.logging.TestLogEvent.FAILED,
-			org.gradle.api.tasks.testing.logging.TestLogEvent.SKIPPED,
-			org.gradle.api.tasks.testing.logging.TestLogEvent.PASSED,
-			org.gradle.api.tasks.testing.logging.TestLogEvent.STANDARD_OUT,
-			org.gradle.api.tasks.testing.logging.TestLogEvent.STANDARD_ERROR
-		)
+		events(TestLogEvent.PASSED, "skipped", "failed", TestLogEvent.STANDARD_OUT, TestLogEvent.STANDARD_ERROR)
 		exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
 		showStandardStreams = true
+
 	}
+
+	afterSuite(KotlinClosure2<TestDescriptor, TestResult, Unit>({ _, result ->
+			println( "\n--------------------------------------------------")
+			println( "Test Results: ${result.resultType}")
+			println("Tests run: ${result.testCount}, Passed: ${result.successfulTestCount}, Failed: ${result.failedTestCount}, Skipped: ${result.skippedTestCount}")
+			println("--------------------------------------------------")
+
+	}))
 
 	// Ensure HTML report is generated
 	reports {
 		html.required.set(true) // Default: build/reports/tests/test/index.html
 		junitXml.required.set(true)
 	}
+
+}
+
+val integrationTest: SourceSet = sourceSets.create("integrationTest") {
+	java {
+		compileClasspath += sourceSets.main.get().output + sourceSets.test.get().output
+		runtimeClasspath += sourceSets.main.get().output + sourceSets.test.get().output
+		srcDir("src/integrationTest/kotlin")
+	}
+	resources.srcDir("src/integrationTest/resources")
+}
+
+configurations[integrationTest.implementationConfigurationName].extendsFrom(configurations.testImplementation.get())
+configurations[integrationTest.runtimeOnlyConfigurationName].extendsFrom(configurations.testRuntimeOnly.get())
+
+val integrationTestTask = tasks.register<Test>("integrationTest") {
+	group = "verification"
+
+	useJUnitPlatform()
+
+	testClassesDirs = integrationTest.output.classesDirs
+	classpath = sourceSets["integrationTest"].runtimeClasspath
+
+	shouldRunAfter("test")
+}
+
+tasks.check {
+	dependsOn(integrationTestTask)
 }

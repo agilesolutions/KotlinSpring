@@ -2,7 +2,7 @@ package com.agilesolutions.controller
 
 import com.agilesolutions.jpa.dto.InstructorDTO
 import com.agilesolutions.jpa.repository.InstructorRepository
-import com.agilesolutions.util.PostgresContainerInitializer
+import com.agilesolutions.base.PostgresContainerInitializer
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test

@@ -20,7 +20,6 @@ import org.springframework.kafka.test.EmbeddedKafkaBroker
 import org.springframework.kafka.test.EmbeddedKafkaKraftBroker
 import java.util.*
 import java.util.Map
-import kotlin.collections.HashMap
 
 
 @Configuration
@@ -29,11 +28,13 @@ class KafkaConfig {
     @Bean
     fun broker(): EmbeddedKafkaBroker {
         val broker = EmbeddedKafkaKraftBroker(1, 1, "default")
-            .brokerProperties(Map.of("listeners", "PLAINTEXT://localhost:9092, CONTROLLER://localhost:9093, EXTERNAL://localhost:9094",
-                "auto.create.topics.enable","true",
-                "port", "9092",
-                "advertised.listeners", "PLAINTEXT://localhost:9092, CONTROLLER://localhost:9093, EXTERNAL://localhost:9094",
-                "listener.security.protocol.map", "PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT,EXTERNAL:PLAINTEXT"))
+            .brokerProperties(
+                mapOf("listeners" to "PLAINTEXT://localhost:9092, CONTROLLER://localhost:9093, EXTERNAL://localhost:9094",
+                "auto.create.topics.enable" to "true",
+                "port" to "9092",
+                "advertised.listeners" to "PLAINTEXT://localhost:9092, CONTROLLER://localhost:9093, EXTERNAL://localhost:9094",
+                "listener.security.protocol.map" to "PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT,EXTERNAL:PLAINTEXT")
+            )
         return broker
     }
 

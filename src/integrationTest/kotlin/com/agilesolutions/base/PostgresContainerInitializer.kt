@@ -1,4 +1,4 @@
-package com.agilesolutions.util
+package com.agilesolutions.base
 
 import com.github.dockerjava.api.model.ExposedPort
 import com.github.dockerjava.api.model.HostConfig

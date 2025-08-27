@@ -4,7 +4,7 @@ import com.agilesolutions.jpa.dto.CourseDTO
 import com.agilesolutions.jpa.entity.Course
 import com.agilesolutions.jpa.repository.JpaCourseRepository
 import com.agilesolutions.jpa.repository.InstructorRepository
-import com.agilesolutions.util.PostgresContainerInitializer
+import com.agilesolutions.base.PostgresContainerInitializer
 import com.agilesolutions.util.courseEntityList
 import com.agilesolutions.util.instructorEntity
 import org.junit.jupiter.api.Assertions.assertEquals

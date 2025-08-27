@@ -26,8 +26,6 @@ class KafkaInitializer : CommandLineRunner {
 
         val future: CompletableFuture<SendResult<String?, Course>> = kafkaTemplate!!.send("default", "null", course)
 
-        val metadata = future.get()
-
         future.whenComplete { result: SendResult<String?, Course>, ex: Throwable? ->
             if (ex != null) {
                 logger.error(

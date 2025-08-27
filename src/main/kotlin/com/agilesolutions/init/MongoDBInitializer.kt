@@ -7,8 +7,6 @@ import mu.KLogging
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.CommandLineRunner
 import org.springframework.stereotype.Component
-import java.time.LocalDate
-import java.util.List
 
 @Component
 @Slf4j
@@ -21,7 +19,7 @@ class MongoDBInitializer : CommandLineRunner {
 
 
     override fun run(vararg args: String) {
-        courseRepository?.saveAll(List.of(Course(1, "Java", "Spring",0)))
+        courseRepository?.saveAll(listOf(Course(1, "Java", "Spring",0)))
 
         logger.info("MongoDB records saved successfully-------")
     }

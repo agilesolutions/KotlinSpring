@@ -2,7 +2,7 @@ package com.agilesolutions.repository
 
 import com.agilesolutions.jpa.repository.JpaCourseRepository
 import com.agilesolutions.jpa.repository.InstructorRepository
-import com.agilesolutions.util.PostgresContainerInitializer
+import com.agilesolutions.base.PostgresContainerInitializer
 import com.agilesolutions.util.courseEntityList
 import com.agilesolutions.util.instructorEntity
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -21,7 +21,6 @@ import java.util.stream.Stream
 @DataJpaTest
 @ActiveProfiles("test")
 @AutoConfigureTestDatabase(replace= AutoConfigureTestDatabase.Replace.NONE)
-@Disabled
 class JpaCourseRepositoryIntTest: PostgresContainerInitializer() {
 
     @Autowired
