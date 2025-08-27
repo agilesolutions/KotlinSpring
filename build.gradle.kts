@@ -86,6 +86,7 @@ dependencies {
 	annotationProcessor("org.projectlombok:lombok:1.18.34")
 
 	testImplementation("org.springframework.boot:spring-boot-starter-test")
+	testImplementation("org.springframework.boot:spring-boot-testcontainers")
 	testImplementation("org.springframework.kafka:spring-kafka-test")
 	testImplementation("org.springframework:spring-webflux")
 	testImplementation("org.springframework.boot:spring-boot-starter-webflux")
@@ -93,6 +94,7 @@ dependencies {
 	testImplementation("com.ninja-squad:springmockk:3.0.1")
 
 	//test-containers
+	testImplementation("org.testcontainers:testcontainers")
 	testImplementation("org.testcontainers:junit-jupiter")
 	testImplementation("org.testcontainers:postgresql")
 	runtimeOnly("org.postgresql:postgresql")
