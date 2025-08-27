@@ -1,23 +1,23 @@
-package com.agilesolutions.kafka.controller
+package com.agilesolutions.mongo.model.controller
 
 import com.agilesolutions.jpa.dto.CourseDTO
-import com.agilesolutions.kafka.service.CourseServiceKafka
+import com.agilesolutions.mongo.service.MongoDBCourseService
 import org.springframework.validation.annotation.Validated
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 
 @RestController
-@RequestMapping("/v1/kafka/courses")
+@RequestMapping("/v1/mongo/courses")
 @Validated
-class CourseControllerKafka(val courseService: CourseServiceKafka) {
-
+class MongoDBCourseController(val courseService: MongoDBCourseService) {
 
     @GetMapping
-    fun retrieveAllCourses(@RequestParam("name", required = false) name : String?): List<CourseDTO> {
+    fun retrieveAllCourses(): List<CourseDTO> {
         // Call the service to retrieve all courses
         return courseService.getAllCourses()
     }
+
+
 
 }

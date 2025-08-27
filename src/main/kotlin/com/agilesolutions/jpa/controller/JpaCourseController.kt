@@ -2,7 +2,7 @@ package com.agilesolutions.jpa.controller
 
 import com.agilesolutions.jpa.dto.CourseDTO
 import com.agilesolutions.exception.CourseNotFoundException
-import com.agilesolutions.jpa.service.CourseServiceJPA
+import com.agilesolutions.jpa.service.JpaCourseService
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.validation.annotation.Validated
@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.*
 @RestController
 @RequestMapping("/v1/jpa/courses")
 @Validated
-class CourseControllerJPA(val courseService: CourseServiceJPA) {
+class JpaCourseController(val courseService: JpaCourseService) {
 
     @PostMapping
     @ResponseStatus(value = HttpStatus.CREATED)

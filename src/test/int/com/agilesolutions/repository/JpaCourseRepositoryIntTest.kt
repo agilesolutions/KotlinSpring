@@ -1,6 +1,6 @@
 package com.agilesolutions.repository
 
-import com.agilesolutions.jpa.repository.CourseRepository
+import com.agilesolutions.jpa.repository.JpaCourseRepository
 import com.agilesolutions.jpa.repository.InstructorRepository
 import com.agilesolutions.util.PostgresContainerInitializer
 import com.agilesolutions.util.courseEntityList
@@ -22,10 +22,10 @@ import java.util.stream.Stream
 @ActiveProfiles("test")
 @AutoConfigureTestDatabase(replace= AutoConfigureTestDatabase.Replace.NONE)
 @Disabled
-class CourseRepositoryIntTest: PostgresContainerInitializer() {
+class JpaCourseRepositoryIntTest: PostgresContainerInitializer() {
 
     @Autowired
-    private lateinit var courseRepository: CourseRepository
+    private lateinit var courseRepository: JpaCourseRepository
 
     @Autowired
     private lateinit var instructorRepository: InstructorRepository

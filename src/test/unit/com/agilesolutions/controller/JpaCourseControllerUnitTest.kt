@@ -1,8 +1,8 @@
 package com.agilesolutions.controller
 
 import com.agilesolutions.jpa.dto.CourseDTO
-import com.agilesolutions.jpa.controller.CourseControllerJPA
-import com.agilesolutions.jpa.service.CourseServiceJPA
+import com.agilesolutions.jpa.controller.JpaCourseController
+import com.agilesolutions.jpa.service.JpaCourseService
 import com.agilesolutions.util.courseDTO
 import com.agilesolutions.util.courseEntityList
 import com.ninjasquad.springmockk.MockkBean
@@ -16,18 +16,18 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest
 import org.springframework.test.web.reactive.server.WebTestClient
 
 @WebMvcTest(
-    controllers = [CourseControllerJPA::class],
+    controllers = [JpaCourseController::class],
     excludeAutoConfiguration = [
         org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration::class
     ])
 @AutoConfigureWebTestClient
-class CourseControllerJPAUnitTest {
+class JpaCourseControllerUnitTest {
 
     @Autowired
     private lateinit var webTestClient: WebTestClient
 
     @MockkBean
-    private lateinit var courseService: CourseServiceJPA
+    private lateinit var courseService: JpaCourseService
 
     @Test
     fun createCourse() {

@@ -2,7 +2,7 @@ package com.agilesolutions.controller
 
 import com.agilesolutions.jpa.dto.CourseDTO
 import com.agilesolutions.jpa.entity.Course
-import com.agilesolutions.jpa.repository.CourseRepository
+import com.agilesolutions.jpa.repository.JpaCourseRepository
 import com.agilesolutions.jpa.repository.InstructorRepository
 import com.agilesolutions.util.PostgresContainerInitializer
 import com.agilesolutions.util.courseEntityList
@@ -25,14 +25,14 @@ import org.springframework.web.util.UriComponentsBuilder
 @AutoConfigureWebTestClient
 @AutoConfigureTestDatabase(replace= AutoConfigureTestDatabase.Replace.NONE)
 @Disabled
-class CourseControllerJPAKafkaIntTest: PostgresContainerInitializer() {
+class JpaKafkaCourseControllerIntTest: PostgresContainerInitializer() {
 
     @Autowired
     private lateinit var webTestClient: WebTestClient
     // Add tests for CourseController here
 
     @Autowired
-    private lateinit var courseRepository: CourseRepository
+    private lateinit var courseRepository: JpaCourseRepository
 
     @Autowired
     private lateinit var instructorRepository: InstructorRepository

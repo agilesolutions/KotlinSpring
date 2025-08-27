@@ -14,7 +14,7 @@ data class Course(
         fetch = FetchType.LAZY
     )
     @JoinColumn(name = "INSTRUCTOR_ID", nullable = false)
-    val instructor: Instructor? = null
+    var instructor: Instructor? = null
 ){
 
     override fun toString(): String {

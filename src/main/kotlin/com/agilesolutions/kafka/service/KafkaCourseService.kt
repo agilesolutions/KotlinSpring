@@ -13,7 +13,7 @@ import java.time.Duration
 
 
 @Service
-class CourseServiceKafka(val consumer: Consumer<String, Course>?) {
+class KafkaCourseService(val consumer: Consumer<String, Course>?) {
 
     companion object: KLogging()
 
@@ -21,7 +21,7 @@ class CourseServiceKafka(val consumer: Consumer<String, Course>?) {
     fun getAllCourses(): List<CourseDTO> {
         val continueProcessing = AtomicBoolean(true)
 
-        val courses: MutableList<Course> = ArrayList<Course>()
+        val courses: MutableList<Course> = ArrayList()
 
         log.info("Get all Shares")
 

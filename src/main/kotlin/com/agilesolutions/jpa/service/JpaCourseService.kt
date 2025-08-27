@@ -4,7 +4,7 @@ import com.agilesolutions.jpa.dto.CourseDTO
 import com.agilesolutions.jpa.entity.Course
 import com.agilesolutions.exception.CourseNotFoundException
 import com.agilesolutions.exception.InstructorNotValidException
-import com.agilesolutions.jpa.repository.CourseRepository
+import com.agilesolutions.jpa.repository.JpaCourseRepository
 import mu.KLogging
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Propagation
@@ -12,7 +12,7 @@ import org.springframework.transaction.annotation.Transactional
 
 @Service
 @Transactional(propagation = Propagation.REQUIRED)
-class CourseServiceJPA(val courseRepository: CourseRepository,
+class JpaCourseService(val courseRepository: JpaCourseRepository,
                        val instructorService: InstructorService
 ) {
 

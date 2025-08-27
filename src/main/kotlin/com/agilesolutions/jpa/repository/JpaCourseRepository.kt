@@ -4,7 +4,7 @@ import com.agilesolutions.jpa.entity.Course
 import org.springframework.data.jpa.repository.Query
 import org.springframework.data.repository.CrudRepository
 
-interface CourseRepository : CrudRepository<Course, Int> {
+interface JpaCourseRepository : CrudRepository<Course, Int> {
     // Additional query methods can be defined here if needed
 
     fun findByNameContainingIgnoreCase(name: String): List<Course>

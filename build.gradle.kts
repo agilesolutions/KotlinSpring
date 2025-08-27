@@ -59,6 +59,7 @@ dependencies {
 
 	//db
 	implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+	implementation("org.springframework.boot:spring-boot-starter-data-mongodb")
 	runtimeOnly("com.h2database:h2")
     //runtimeOnly("org.postgresql:postgresql")
 
@@ -69,6 +70,12 @@ dependencies {
 	implementation("io.confluent:kafka-avro-serializer:7.7.0")
 	implementation("io.confluent:kafka-schema-registry-client:7.7.0")
 	implementation("org.apache.avro:avro:1.11.3")
+
+	// MongoDB in memory
+	implementation("org.mongodb:mongodb-driver-core:5.1.1")
+	implementation("org.mongodb:mongodb-driver-sync:5.1.1")
+	implementation("de.bwaldvogel:mongo-java-server:1.45.0")
+	implementation("de.bwaldvogel:mongo-java-server-memory-backend:1.45.0")
 
 	// swagger ui for testing
 	implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.9")
@@ -87,6 +94,9 @@ dependencies {
 	//test-containers
 	testImplementation("org.testcontainers:junit-jupiter")
 	testImplementation("org.testcontainers:postgresql")
+	testImplementation("org.testcontainers:postgresql")
+	testImplementation("org.testcontainers:mongodb")
+	testImplementation("org.testcontainers:kafka")
 
 }
 

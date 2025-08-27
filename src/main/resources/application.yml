@@ -1,4 +1,5 @@
-
+server:
+  port: 8081
 
 logging:
   level:
@@ -52,6 +53,10 @@ spring:
     h2:
       console:
         enabled: true
+    data:
+      mongodb:
+        database: test
+        port: 27017
     kafka:
       embedded:
         kraft: true
