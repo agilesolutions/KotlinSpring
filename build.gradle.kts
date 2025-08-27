@@ -232,7 +232,7 @@ val integrationTest: SourceSet = sourceSets.create("integrationTest") {
 		runtimeClasspath += sourceSets.main.get().output + sourceSets.test.get().output
 		srcDir("src/integrationTest/kotlin")
 	}
-	resources.srcDir("src/integrationTest/resources")
+	//resources.srcDir("src/integrationTest/resources")
 }
 
 configurations[integrationTest.implementationConfigurationName].extendsFrom(configurations.testImplementation.get())
