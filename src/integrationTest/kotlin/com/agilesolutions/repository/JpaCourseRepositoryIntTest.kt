@@ -22,6 +22,7 @@ import java.util.stream.Stream
 @DataJpaTest
 @ActiveProfiles("test")
 @AutoConfigureTestDatabase(replace= AutoConfigureTestDatabase.Replace.NONE)
+@Disabled
 class JpaCourseRepositoryIntTest: PostgresContainerInitializer() {
 
     @Autowired

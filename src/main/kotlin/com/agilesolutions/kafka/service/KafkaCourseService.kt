@@ -3,19 +3,26 @@ package com.agilesolutions.kafka.service
 import com.agilesolutions.jpa.dto.CourseDTO
 import com.agilesolutions.kafka.model.Course
 import mu.KLogging
-import org.hibernate.query.sqm.tree.SqmNode.log
-import org.springframework.stereotype.Service
-import java.util.concurrent.atomic.AtomicBoolean
-
 import org.apache.kafka.clients.consumer.Consumer
 import org.apache.kafka.clients.consumer.ConsumerRecords
+import org.hibernate.query.sqm.tree.SqmNode.log
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.kafka.core.KafkaTemplate
+import org.springframework.kafka.support.SendResult
+import org.springframework.stereotype.Service
 import java.time.Duration
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.atomic.AtomicBoolean
 
 
 @Service
 class KafkaCourseService(val consumer: Consumer<String, Course>?) {
 
     companion object: KLogging()
+
+
+    @Autowired
+    private val kafkaTemplate: KafkaTemplate<String, Course>? = null
 
 
     fun getAllCourses(): List<CourseDTO> {
@@ -54,7 +61,12 @@ class KafkaCourseService(val consumer: Consumer<String, Course>?) {
             logger.info { "Retrieved ${it.size} courses" }
         }
 
+    }
 
+    fun sendCourse(course: Course?) {
+        logger.info("Sending Course: {}", course)
+        kafkaTemplate?.send("default",
+            null.toString(), course)
     }
 
 
