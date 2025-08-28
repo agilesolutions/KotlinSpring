@@ -1,103 +1,208 @@
-### Java Spring template project
-
-This project is based on a GitLab [Project Template](https://docs.gitlab.com/ee/gitlab-basics/create-project.html).
-
-Improvements can be proposed in the [original project](https://gitlab.com/gitlab-org/project-templates/spring).
-
-### CI/CD with Auto DevOps
-
-This template is compatible with [Auto DevOps](https://docs.gitlab.com/ee/topics/autodevops/).
-
-If Auto DevOps is not already enabled for this project, you can [turn it on](https://docs.gitlab.com/ee/topics/autodevops/#enabling-auto-devops) in the project settings.
-
-### Spring Boot all-in-one backend reference application
-- Spring Framework
-    - Spring data JPA
-    - Spring data MongoDB
-    - Spring Web
-        - controller
-        - controller advice
-        - problem+json
-        - declarative RestClient
-    - Spring kafka
-    - Spring security
-    - Spring Scheduler
-    - Spring Retry
-- Helm
-- Kustomize
-- DevOps pipeline
-- Terraform AKS
-
-### run
-
+# ShowCase project for Spring Boot with GitLab CI/CD
+Demonstrating how to build a Spring Boot AllInOne (JPA, MongoDB, Kafka) Back-End REST-Full application with GitLab CI/CD and deploy it to a Kubernetes cluster using FluxCD.
 
 ```
-gradle generateAvro
-gradle bootRun
+Note: This service is implemented as a Spring Boot monolith to demonstrate cross-cutting Spring Framework features such as security, scalability, service integration, and more. The design choices are intentional for this context and are not intended to represent microservices best practices.
 ```
-- http://localhost:8080/jpa/shares
-- http://localhost:8080/mongo/shares
-- http://localhost:8080/kafka/shares
-- http://localhost:8080/api/assets/stockPrices/AAPL
+## Features
+- Spring Boot application with JPA and MongoDB
+- Kafka producer and consumer
+- REST API with controller and controller advice
+- Problem+JSON error handling
+- Declarative REST client
+- Spring Security for authentication and authorization
+- Spring Scheduler for scheduled tasks
+- Spring Retry for retrying operations
+- Helm for packaging and deploying applications
+- Kustomize for customizing Kubernetes manifests
+- DevOps pipeline for CI/CD
 
-## GITLAB CI kubernetes deploy to public cluster
+## Prerequisites
+- Java 21 or higher
+- Gradle 7.0 or higher
+- Docker
+- Kubernetes cluster (public or private)
+- GitLab account with a project
 
-- Store k8s credentials as protected variables
-- create kubeconfig file
--
-
+## Project Structure
 ```
-kubectl config view --minify --flatten > kubeconfig.yaml
-base64 kubeconfig.yaml
+kotlinspring/
+├── build.gradle
+├── settings.gradle
+├── src/
+│   ├── main/
+│   │   ├── java/
+│   │   │   └── com/agilesolutions/
+│   │   │       ├── AllInOneApplication.java     
+│   │   │       ├── actuator/
+│   │   │       │   ├── CustomHealthCheck.java
+│   │   │       │   ├── CustomMongoHealthInducator.java  
+│   │   │       │   └── HealthService.java        
+│   │   │       ├── config/
+│   │   │       │   ├── ApplicationProperties.java
+│   │   │       │   ├── KafkaConfig.java
+│   │   │       │   ├── MongoDBConfig.java  
+│   │   │       │   ├── MvcConfig.java  
+│   │   │       │   └── RestConfig.java        
+│   │   │       ├── controller/
+│   │   │       │   └── StockControllerjava
+│   │   │       ├── dto/
+│   │   │       │   ├── ShareDto.java
+│   │   │       │   └── StockResponse.java
+│   │   │       ├── exception/
+│   │   │       │   ├── BusinessException.java
+│   │   │       │   ├── CustomontrollerAdvice.java
+│   │   │       │   └── Problemjava
+│   │   │       ├── init/
+│   │   │       │   ├── KafkaInitializer.java
+│   │   │       │   └── MongoDBInitializer.java
+│   │   │       ├── jpa/
+│   │   │       │   └── JPA packages and components...
+│   │   │       ├── kafka/
+│   │   │       │   └── Kafka packages and components...
+│   │   │       ├── model/
+│   │   │       │   └── StockData.java
+│   │   │       ├── mongo/
+│   │   │       │   └── MongoDB packages and components...
+│   │   │       ├── mvc/
+│   │   │       │   ├── AvroDeserelizer.java
+│   │   │       │   └── AvroSerializer.java
+│   │   │       ├── rest/
+│   │   │       │   └── StockClient.java
+│   │   │       └── service/
+│   │   │           └── StockService.java
+│   │   └── resources/
+│   │   ├── rest/
+│   │       └── share.avsc -- Avro schema
+│   │   ├── application.yml
+│   │   └── data.yml -- initial load scripts
+├── docker/
+│   └── Dockerfile
+├── helm/
+│   └── kotlinspring/
+│       ├── Chart.yaml
+│       ├── values.yaml
+│       ├── templates/
+│       │   ├── deployment.yaml
+│       │   ├── service.yaml
+│       │   └── ingress.yaml
+└── kustomize/
+    └── base/
+        ├── kustomization.yaml
+        ├── deployment.yaml
+        ├── service.yaml
+        └── ingress.yaml
 ```
-
-## GITLAB FLUX CD kubernetes deploy to public cluster
-- a Gradle Kotlin build (Kotlin + Spring Boot)
-- a Dockerfile
-- a Kustomize structure (base + overlay)
-- and a GitLab CI pipeline that builds & pushes the container image and updates a GitOps repository (the repo Flux watches)
-- This pattern is the common GitLab → build image → push to registry → commit updated kustomize overlay → Flux picks up change flow.
-- CI will kustomize edit set image (or edit kustomization.yaml) in the overlay to set newName and newTag. Flux will apply overlay/production path to the cluster.
-- On the cluster, Flux must be configured to watch the GITOPS_REPO and path kustomize/overlays/production.
-
-I'll keep placeholders and a few small notes where you must set secrets/variables.
-
-
-## GITLAB CI kubernetes deploy to private cluster
-- The flux bootstrap gitlab command deploys the Flux controllers on a Kubernetes cluster and configures the controllers to sync the cluster state from a GitLab project.
-- Export your GITLAB PAT
-- Read [Run the bootstrap for a project on your personal GitLab account](https://fluxcd.io/flux/installation/bootstrap/gitlab/)
-- Read [Get started connecting a Kubernetes cluster to GitLab](https://docs.gitlab.com/user/clusters/agent/getting_started/)
-- Read [Building a Full GitOps Pipeline with GitLab CI and FluxCD](https://medium.com/@fenari.kostem/from-code-to-kubernetes-building-a-full-gitops-pipeline-with-gitlab-ci-and-fluxcd-aa6188ca517f)
+## Build and Run the Application
+### Build the application
 ```
-export GITLAB_TOKEN=<gl-token>
-flux bootstrap gitlab --deploy-token-auth --owner=robertrong --repository=kotlinspring --branch=master --path=clusters/my-cluster  --personal
+gradle build
 ```
+This will compile the code, run tests, and create a JAR file in the `build/libs` directory.
 
-## Gradle Kustomize deploy
-- kustomize edit set image myregistry.com/myproject=myregistry.com/myproject:<git-tag> -> inside deploy/, which updates the images: section in kustomization.yaml.
-- This means deployment.yaml doesn’t need to be changed manually — it can still have :latest as a placeholder.
-- Then kubectl apply -k deploy applies the version-updated manifest.
-### Overlay structure
-- Gives you a Kustomize overlay structure so you can have dev, staging, and prod deployments with shared base configs.
-- That would make your Gradle task target different environments with -Penv=dev or -Penv=prod.
-
-To deploy on dev:
+### Run the application
+You can run the application using the following command:
+```bash
+java -jar build/libs/application-1.0.0.jar
 ```
-./gradlew kustomizeDeploy --args=kustomize/overlays/dev
-or
-./gradlew kustomizeDeploy -Penv=dev
-
-kubectl apply -k kustomize/overlays/dev
+## Docker
+### Build the Docker image
+You can build the Docker image using the following command:
+```bash
+docker build -t allinone:latest -f docker/Dockerfile .
+``` 
+### Run the Docker container
+You can run the Docker container using the following command:
+```bash
+docker run -p 8080:8080 allinone:latest
 ```
-To deploy on prod:
+## Gradle Tasks
+- `generateAvro`: Generates Avro classes from the Avro schema files.
+- `bootRun`: Runs the Spring Boot application.
+- `build`: Builds the application and creates a JAR file.
+- `test`: Runs the tests.
+- `integrationTest`: Runs the integration tests with PostgreSQL, MongoDB and Kafka test containers
+- `docker`: Builds the Docker image.
+- `helm`: Packages the application using Helm.
+- `kustomize`: Customizes the Kubernetes manifests using Kustomize.
+- `deploy`: Deploys the application to a Kubernetes cluster using FluxCD.
+- `ci`: Runs the CI/CD pipeline.
+- `lint`: Runs the code linter.
+- `format`: Formats the code using the code formatter.
+- `check`: Runs the code checks.
+- `publish`: Publishes the application to a remote repository.
+- `release`: Creates a release of the application.
+- `clean`: Cleans the build directory.
+
+## GitLab CI/CD Pipeline
+The GitLab CI/CD pipeline is defined in the `.gitlab-ci.yml` file. It includes the following stages:
+- `build`: Builds the application and creates a JAR file.
+- `test`: Runs the tests.
+- `docker`: Builds the Docker image.
+- `helm`: Packages the application using Helm.
+- `kustomize`: Customizes the Kubernetes manifests using Kustomize.
+- `deploy`: Deploys the application to a Kubernetes cluster using FluxCD.
+
+## Running the Application Locally
+To run the application locally, you can use the following command:
+```bash
+./gradlew bootRun
 ```
-./gradlew kustomizeDeploy --args=kustomize/overlays/prod
-or
-./gradlew kustomizeDeploy -Penv=prod
+This will start the Spring Boot application on port 8080.
+## Accessing the Application
+You can access the application using the following URLs:
+- JPA Shares: [http://localhost:8080/jpa/shares](http://localhost:8080/jpa/shares)
+- Mongo Shares: [http://localhost:8080/mongo/shares](http://localhost:8080/mongo/shares)
+- Kafka Shares: [http://localhost:8080/kafka/shares](http://localhost:8080/kafka/shares)
+- Stock Prices API: [http://localhost:8080/api/assets/stockPrices/AAPL](http://localhost:8080/api/assets/stockPrices/AAPL)
+- Swagger UI: [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html)
+- Actuator: [http://localhost:8080/actuator](http://localhost:8080/actuator)
+- Health Check: [http://localhost:8080/actuator/health](http://localhost:8080/actuator/health)
+- Metrics: [http://localhost:8080/actuator/metrics](http://localhost:8080/actuator/metrics)
+- Prometheus: [http://localhost:8080/actuator/prometheus](http://localhost:8080/actuator/prometheus)
+- Grafana: [http://localhost:3000](http://localhost:3000) (default username: admin, password: admin)
+- Kibana: [http://localhost:5601](http://localhost:5601) (default username: elastic, password: changeme)
+- Elasticsearch: [http://localhost:9200](http://localhost:9200) (default username: elastic, password: changeme)
 
-kubectl apply -k kustomize/overlays/prod
-```
+## Monitoring and Logging
+The application is integrated with Prometheus and Grafana for monitoring, and Elasticsearch, Logstash, and Kibana (ELK stack) for logging. You can access the monitoring and logging dashboards using the following URLs:
+- Prometheus: [http://localhost:9090](http://localhost:9090)
+- Grafana: [http://localhost:3000](http://localhost:3000) (default username: admin, password: admin)
+- Kibana: [http://localhost:5601](http://localhost:5601) (default username: elastic, password: changeme)
+
+## Contributing
+Contributions are welcome! Please feel free to submit a pull request or open an issue if you find any bugs or have suggestions for improvements.
+
+## Contact
+For any questions or inquiries, please contact the project maintainer at robert.rong@agile-solutions.ch
+
+## Acknowledgements
+This project is inspired by various open-source projects and tutorials. Special thanks to the Spring Boot community for their contributions and support.
+
+## References
+- [Spring Boot Documentation](https://docs.spring.io/spring-boot/docs/current/reference/htmlsingle/)
+- [GitLab CI/CD Documentation](https://docs.gitlab.com/ee/ci/)
+- [FluxCD Documentation](https://fluxcd.io/docs/)
+- [Kubernetes Documentation](https://kubernetes.io/docs/home/)
+- [Helm Documentation](https://helm.sh/docs/)
+- [Kustomize Documentation](https://kubernetes-sigs.github.io/kustomize/)
+- [Gradle Documentation](https://docs.gradle.org/current/userguide/userguide.html)
+- [Docker Documentation](https://docs.docker.com/)
+- [Prometheus Documentation](https://prometheus.io/docs/introduction/overview/)
+- [Grafana Documentation](https://grafana.com/docs/)
+- [ELK Stack Documentation](https://www.elastic.co/what-is/elk-stack)
+- [Spring REST Dos](https://spring.io/projects/spring-restdocs)
+- [Spring Security Documentation](https://spring.io/projects/spring-security)
+- [Spring Data JPA Documentation](https://spring.io/projects/spring-data-jpa)
+- [Spring Data MongoDB Documentation](https://spring.io/projects/spring-data-mongodb)
+- [Spring Kafka Documentation](https://spring.io/projects/spring-kafka)
+- [Spring Boot Actuator Documentation](https://docs.spring.io/spring-boot/api/rest/actuator/index.html)
+- [Spring Boot DevTools Documentation](https://docs.spring.io/spring-boot/reference/using/devtools.html)
+- [Spring Boot Test Documentation](https://docs.spring.io/spring-boot/reference/testing/index.html)
+- [Spring Boot Starter Web Documentation](https://docs.spring.io/spring-boot/reference/web/servlet.html)
+- [Spring Boot Holistic Project overview](https://spring.io/projects/spring-boot)
 
 
 
+
+ 
