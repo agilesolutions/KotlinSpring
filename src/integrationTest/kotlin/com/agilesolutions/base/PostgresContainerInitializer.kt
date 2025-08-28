@@ -4,12 +4,14 @@ import com.github.dockerjava.api.model.ExposedPort
 import com.github.dockerjava.api.model.HostConfig
 import com.github.dockerjava.api.model.PortBinding
 import com.github.dockerjava.api.model.Ports
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
 import org.testcontainers.containers.PostgreSQLContainer
 import org.testcontainers.junit.jupiter.Container
 import org.testcontainers.junit.jupiter.Testcontainers
 import org.testcontainers.utility.DockerImageName
+
 
 @Testcontainers
 open class PostgresContainerInitializer {
@@ -36,7 +38,6 @@ open class PostgresContainerInitializer {
             println("JDBC URL: ${getJdbcUrl()}")
             println("Username: ${getUsername()}")
             println("Password: ${getPassword()}")
-
         }
 
         @JvmStatic
