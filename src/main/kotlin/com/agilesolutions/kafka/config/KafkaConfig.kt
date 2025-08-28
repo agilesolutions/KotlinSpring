@@ -19,7 +19,6 @@ import org.springframework.kafka.core.*
 import org.springframework.kafka.test.EmbeddedKafkaBroker
 import org.springframework.kafka.test.EmbeddedKafkaKraftBroker
 import java.util.*
-import java.util.Map
 
 
 @Configuration

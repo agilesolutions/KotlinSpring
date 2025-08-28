@@ -7,6 +7,6 @@ import org.springframework.data.repository.CrudRepository
 interface MongoDBCourseRepository : CrudRepository<Course, Int>{
 
     @Query("{company:'?0'}")
-    fun findItemByCompany(company: String?): Course?
+    fun findCourseByName(company: String?): Course?
 
 }

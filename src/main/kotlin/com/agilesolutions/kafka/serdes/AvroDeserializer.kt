@@ -10,6 +10,7 @@ import org.apache.avro.specific.SpecificRecordBase
 import org.apache.kafka.common.serialization.Deserializer
 
 
+@Suppress("DEPRECATION", "UNCHECKED_CAST")
 class AvroDeserializer<T : SpecificRecordBase?>(protected var targetType: Class<T>) : Deserializer<T> {
 
     companion object: KLogging()

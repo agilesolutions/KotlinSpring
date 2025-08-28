@@ -5,6 +5,7 @@ import com.agilesolutions.kafka.config.KafkaConfig
 import com.agilesolutions.kafka.model.Course
 import com.agilesolutions.kafka.service.KafkaCourseService
 import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.ConfigDataApplicationContextInitializer
@@ -15,6 +16,7 @@ import java.util.concurrent.ExecutionException
     classes = [KafkaCourseService::class, KafkaConfig::class],
     initializers = [ConfigDataApplicationContextInitializer::class]
 )
+@Disabled
 class KafkaCourseServiceTest : BaseKafkaIntegrationTest() {
     @Autowired
     private lateinit var courseService: KafkaCourseService

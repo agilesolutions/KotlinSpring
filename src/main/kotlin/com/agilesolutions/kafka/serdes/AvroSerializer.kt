@@ -23,7 +23,7 @@ class AvroSerializer<T : SpecificRecordBase?> : Serializer<T> {
         var bytes: ByteArray? = null
         try {
             if (payload != null) {
-                val byteArrayOutputStream: ByteArrayOutputStream = ByteArrayOutputStream()
+                val byteArrayOutputStream = ByteArrayOutputStream()
                 val binaryEncoder: BinaryEncoder = EncoderFactory.get().binaryEncoder(byteArrayOutputStream, null)
                 val datumWriter: DatumWriter<GenericRecord> = GenericDatumWriter(payload.schema)
                 datumWriter.write(payload, binaryEncoder)
