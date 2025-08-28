@@ -1,4 +1,4 @@
-import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+import org.gradle.api.tasks.testing.logging.TestLogEvent
 import org.springframework.boot.gradle.tasks.bundling.BootJar
 import java.io.ByteArrayOutputStream
 
@@ -8,6 +8,7 @@ plugins {
 	id("org.springframework.boot") version "3.5.4"
 	id("io.spring.dependency-management") version "1.1.7"
 	kotlin("plugin.jpa") version "1.9.25"
+	id("com.github.davidmc24.gradle.plugin.avro") version "1.9.1" // Avro plugin
 }
 
 group = "com.agilesolutions"
@@ -21,6 +22,9 @@ java {
 
 repositories {
 	mavenCentral()
+	maven {
+		url = uri("https://packages.confluent.io/maven/")
+	}
 }
 
 extra["testcontainersVersion"] = "1.20.1"
@@ -36,6 +40,9 @@ dependencies {
 
 	//web
 	implementation("org.springframework.boot:spring-boot-starter-web")
+	implementation("org.springframework.boot:spring-boot-starter-logging")
+	implementation("org.springframework.boot:spring-boot-starter-actuator")
+
 
 	//web
 	implementation("org.springframework.boot:spring-boot-starter-validation")
@@ -51,25 +58,48 @@ dependencies {
 	//logging
 	implementation("io.github.microutils:kotlin-logging-jvm:2.0.11")
 
-
 	//db
 	implementation("org.springframework.boot:spring-boot-starter-data-jpa")
-	//runtimeOnly("com.h2database:h2")
-    runtimeOnly("org.postgresql:postgresql")
+	implementation("org.springframework.boot:spring-boot-starter-data-mongodb")
+	runtimeOnly("com.h2database:h2")
+    //runtimeOnly("org.postgresql:postgresql")
+
+	// kafka & avro
+	implementation("org.springframework.kafka:spring-kafka")
+	implementation("org.springframework.kafka:spring-kafka-test")
+	implementation("org.apache.kafka:kafka-clients:3.9.1")
+	implementation("io.confluent:kafka-avro-serializer:7.7.0")
+	implementation("io.confluent:kafka-schema-registry-client:7.7.0")
+	implementation("org.apache.avro:avro:1.11.3")
+
+	// MongoDB in memory
+	implementation("org.mongodb:mongodb-driver-core:5.1.1")
+	implementation("org.mongodb:mongodb-driver-sync:5.1.1")
+	implementation("de.bwaldvogel:mongo-java-server:1.45.0")
+	implementation("de.bwaldvogel:mongo-java-server-memory-backend:1.45.0")
 
 	// swagger ui for testing
 	implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.9")
 	implementation("org.springdoc:springdoc-openapi-starter-webmvc-api:2.8.9")
 
+	implementation("org.projectlombok:lombok:1.18.34")
+	annotationProcessor("org.projectlombok:lombok:1.18.34")
+
 	testImplementation("org.springframework.boot:spring-boot-starter-test")
+	testImplementation("org.springframework.boot:spring-boot-testcontainers")
+	testImplementation("org.springframework.kafka:spring-kafka-test")
 	testImplementation("org.springframework:spring-webflux")
 	testImplementation("org.springframework.boot:spring-boot-starter-webflux")
 	testImplementation("io.mockk:mockk:1.10.4")
 	testImplementation("com.ninja-squad:springmockk:3.0.1")
 
 	//test-containers
+	testImplementation("org.testcontainers:testcontainers")
 	testImplementation("org.testcontainers:junit-jupiter")
 	testImplementation("org.testcontainers:postgresql")
+	runtimeOnly("org.postgresql:postgresql")
+	testImplementation("org.testcontainers:mongodb")
+	testImplementation("org.testcontainers:kafka")
 
 }
 
@@ -87,14 +117,6 @@ allOpen {
 
 tasks.withType<Test> {
 	useJUnitPlatform()
-}
-
-sourceSets {
-	test {
-		java {
-			setSrcDirs(listOf("src/test/int", "src/test/unit"))
-		}
-	}
 }
 
 // Read environment from property (-Penv=dev/prod)
@@ -118,6 +140,18 @@ fun gitVersion(): String {
 //version = gitVersion()
 
 val dockerImageName = "agilesolutions/allinone:${version}"
+/*
+* https://stackoverflow.com/questions/66432418/using-avro-to-java-plugin-in-gradle-kotlin-dsl
+ */
+tasks.register<com.github.davidmc24.gradle.plugin.avro.GenerateAvroJavaTask>("generateAvro") {
+	source("src/main/resources/avro")
+	setOutputDir(file("src/main/java"))
+}
+
+// Ensure Avro code is generated before compiling Java
+tasks.named("compileKotlin") {
+	dependsOn("generateAvro")
+}
 
 /**
  * Explicit bootJar task customization
@@ -167,23 +201,56 @@ tasks.register("deploy") {
 	dependsOn("kustomizeDeploy")
 }
 
-tasks.test {
-	// Always show results in console
+// https://jskim1991.medium.com/gradle-creating-a-new-source-set-for-integration-test-using-kotlin-dsl-f5b67da2aea3
+tasks.withType<Test> {
+	useJUnitPlatform()
+
 	testLogging {
-		events(
-			org.gradle.api.tasks.testing.logging.TestLogEvent.FAILED,
-			org.gradle.api.tasks.testing.logging.TestLogEvent.SKIPPED,
-			org.gradle.api.tasks.testing.logging.TestLogEvent.PASSED,
-			org.gradle.api.tasks.testing.logging.TestLogEvent.STANDARD_OUT,
-			org.gradle.api.tasks.testing.logging.TestLogEvent.STANDARD_ERROR
-		)
+		events(TestLogEvent.PASSED, "skipped", "failed", TestLogEvent.STANDARD_OUT, TestLogEvent.STANDARD_ERROR)
 		exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
 		showStandardStreams = true
+
 	}
+
+	afterSuite(KotlinClosure2<TestDescriptor, TestResult, Unit>({ _, result ->
+			println( "\n--------------------------------------------------")
+			println( "Test Results: ${result.resultType}")
+			println("Tests run: ${result.testCount}, Passed: ${result.successfulTestCount}, Failed: ${result.failedTestCount}, Skipped: ${result.skippedTestCount}")
+			println("--------------------------------------------------")
+
+	}))
 
 	// Ensure HTML report is generated
 	reports {
 		html.required.set(true) // Default: build/reports/tests/test/index.html
 		junitXml.required.set(true)
 	}
+
+}
+
+val integrationTest: SourceSet = sourceSets.create("integrationTest") {
+	java {
+		compileClasspath += sourceSets.main.get().output + sourceSets.test.get().output
+		runtimeClasspath += sourceSets.main.get().output + sourceSets.test.get().output
+		srcDir("src/integrationTest/kotlin")
+	}
+	//resources.srcDir("src/integrationTest/resources")
+}
+
+configurations[integrationTest.implementationConfigurationName].extendsFrom(configurations.testImplementation.get())
+configurations[integrationTest.runtimeOnlyConfigurationName].extendsFrom(configurations.testRuntimeOnly.get())
+
+val integrationTestTask = tasks.register<Test>("integrationTest") {
+	group = "verification"
+
+	useJUnitPlatform()
+
+	testClassesDirs = integrationTest.output.classesDirs
+	classpath = sourceSets["integrationTest"].runtimeClasspath
+
+	shouldRunAfter("test")
+}
+
+tasks.check {
+	dependsOn(integrationTestTask)
 }
