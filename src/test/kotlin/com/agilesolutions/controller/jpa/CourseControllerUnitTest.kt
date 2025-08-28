@@ -1,4 +1,4 @@
-package com.agilesolutions.controller
+package com.agilesolutions.controller.jpa
 
 import com.agilesolutions.jpa.dto.CourseDTO
 import com.agilesolutions.jpa.controller.JpaCourseController
@@ -21,7 +21,7 @@ import org.springframework.test.web.reactive.server.WebTestClient
         org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration::class
     ])
 @AutoConfigureWebTestClient
-class JpaCourseControllerUnitTest {
+class CourseControllerUnitTest {
 
     @Autowired
     private lateinit var webTestClient: WebTestClient

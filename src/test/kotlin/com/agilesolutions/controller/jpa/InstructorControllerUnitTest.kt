@@ -1,4 +1,4 @@
-package com.agilesolutions.controller
+package com.agilesolutions.controller.jpa
 
 import com.agilesolutions.jpa.dto.InstructorDTO
 import com.agilesolutions.jpa.controller.InstructorController
