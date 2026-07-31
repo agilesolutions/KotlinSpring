@@ -31,7 +31,7 @@ kotlinspring/
 ├── settings.gradle
 ├── src/
 │   ├── main/
-│   │   ├── java/
+│   │   ├── kotlin/
 │   │   │   └── com/agilesolutions/
 │   │   │       ├── AllInOneApplication.java     
 │   │   │       ├── actuator/
